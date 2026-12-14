@@ -35,11 +35,19 @@ const TEST_SECRET = /^[123]x0{20,}/;
  * timeout, an error or a test secret outside local development all count as a failed check.
  */
 export async function verifyTurnstile(request: Request, token: unknown): Promise<boolean> {
+  const reason = await turnstileFailure(request, token);
+  // Logged for diagnosis: a reason and Turnstile's error codes only, never the token or the secret.
+  if (reason) console.warn(JSON.stringify({ event: "turnstile_failed", reason }));
+  return reason === null;
+}
+
+async function turnstileFailure(request: Request, token: unknown): Promise<string | null> {
   const secret = env.TURNSTILE_SECRET;
-  if (typeof token !== "string" || !token || token.length > 2048 || !secret) return false;
+  if (typeof token !== "string" || !token || token.length > 2048) return "no token";
+  if (!secret) return "secret not set";
   const host = new URL(request.url).hostname;
   const local = host === "localhost" || host === "127.0.0.1";
-  if (TEST_SECRET.test(secret) && !local) return false;
+  if (TEST_SECRET.test(secret) && !local) return "test secret outside local development";
   try {
     const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
@@ -47,12 +55,14 @@ export async function verifyTurnstile(request: Request, token: unknown): Promise
       body: JSON.stringify({ secret, response: token, remoteip: request.headers.get("cf-connecting-ip") ?? undefined, idempotency_key: crypto.randomUUID() }),
       signal: AbortSignal.timeout(3000),
     });
-    if (!r.ok) return false;
-    const j = (await r.json()) as { success?: boolean; hostname?: string; action?: string };
-    if (j.success !== true) return false;
-    if (TEST_SECRET.test(secret)) return local; // test secrets report hostname example.com and no action
-    return j.hostname === env.TURNSTILE_HOSTNAME && j.action === env.TURNSTILE_ACTION;
-  } catch {
-    return false;
+    if (!r.ok) return `siteverify HTTP ${r.status}`;
+    const j = (await r.json()) as { success?: boolean; hostname?: string; action?: string; "error-codes"?: string[] };
+    if (j.success !== true) return `rejected: ${(j["error-codes"] ?? []).join(",") || "no codes"}`;
+    if (TEST_SECRET.test(secret)) return local ? null : "test secret outside local development"; // test secrets report hostname example.com and no action
+    if (j.hostname !== env.TURNSTILE_HOSTNAME) return `hostname mismatch: ${String(j.hostname).slice(0, 80)}`;
+    if (j.action !== env.TURNSTILE_ACTION) return `action mismatch: ${String(j.action).slice(0, 40)}`;
+    return null;
+  } catch (e) {
+    return e instanceof Error && e.name === "TimeoutError" ? "siteverify timeout" : "siteverify unreachable";
   }
 }

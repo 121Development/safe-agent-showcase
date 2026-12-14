@@ -57,6 +57,7 @@ Actions only Erik can take. Run commands from the repository root. Never paste a
 
 - [ ] Llama Prompt Guard 2 for Swedish (D-014): accept the Llama 4 Community License on Hugging Face and create a read token for the build.
 - [ ] Results and how-it-works pages (later phases): explain why Jev only is the default, with the measured numbers from D-020.
+- [ ] Tune the four output-check thresholds on the development set with the full agent (phase 6, D-021); check that refusals pass `discloses_instructions`.
 
 ## Open questions
 

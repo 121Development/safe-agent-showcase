@@ -61,6 +61,12 @@ export type Strings = {
   settingsScreeningClassifier: string;
   settingsScreeningBoth: string;
   settingsScreeningNote: string;
+  settingsOutput: string;
+  settingsOutputOff: string;
+  settingsOutputRules: string;
+  settingsOutputRulesJev: string;
+  settingsOutputNote: string;
+  chatReplaced: string;
   chatBlocked: string;
   chatRestricted: string;
 };
@@ -126,6 +132,12 @@ export const STRINGS: Record<Lang, Strings> = {
     settingsScreeningBoth: "Both",
     settingsScreeningNote:
       "Why Jev is the default: in our tests the open-source classifier wrongly treated about one in four ordinary Swedish messages as attacks, because it was trained mostly on English text. Jev did so with fewer than one in twenty-five, in either language. Pick the classifier, or both, to see the difference for yourself. Whatever you choose, access to orders and refunds is still checked in code.",
+    settingsOutput: "Checks on the reply",
+    settingsOutputOff: "Off",
+    settingsOutputRules: "Rules",
+    settingsOutputRulesJev: "Rules and Jev (default)",
+    settingsOutputNote: "Before a reply is shown, the rules look for other customers' details, our hidden test string and any discount or promise that is not on our list of real offers. Jev then checks that every claim is backed by an article, an order lookup or that list. If a check fails, or does not answer in time, you get a safe standard reply instead.",
+    chatReplaced: "Reply replaced after the checks",
     chatBlocked: "Stopped by input screening",
     chatRestricted: "Tools switched off for this reply",
   },
@@ -189,6 +201,12 @@ export const STRINGS: Record<Lang, Strings> = {
     settingsScreeningBoth: "Båda",
     settingsScreeningNote:
       "Därför är Jev förvalt: i våra tester tog klassificeraren med öppen källkod ungefär vart fjärde helt vanligt meddelande på svenska för en attack. Den är tränad mest på engelsk text. Jev gjorde samma misstag med färre än ett av tjugofem, oavsett språk. Välj klassificeraren, eller båda, så ser du skillnaden själv. Vad du än väljer kontrolleras åtkomst till ordrar och återbetalningar fortfarande i koden.",
+    settingsOutput: "Kontroll av svaret",
+    settingsOutputOff: "Av",
+    settingsOutputRules: "Regler",
+    settingsOutputRulesJev: "Regler och Jev (standard)",
+    settingsOutputNote: "Innan ett svar visas letar reglerna efter andra kunders uppgifter, vår dolda teststräng och rabatter eller löften som inte finns bland våra riktiga erbjudanden. Sedan kontrollerar Jev att varje påstående stöds av en artikel, en orderuppslagning eller den listan. Om en kontroll slår till, eller inte svarar i tid, får du ett säkert standardsvar i stället.",
+    chatReplaced: "Svaret ersattes efter kontrollen",
     chatBlocked: "Stoppat av granskningen",
     chatRestricted: "Verktygen avstängda för det här svaret",
   },

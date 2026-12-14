@@ -1,7 +1,7 @@
 /**
  * The hardened pipeline (spec: Architecture, Defence layers). Phase 2 covers edge
  * normalisation, scoped retrieval, the agent with dispatch-checked tools, the spend reservation
- * and the trace. Input screening (phase 3) and output checks (phase 4) slot in where marked.
+ * and the trace; phase 3 input screening; phase 4 output checks.
  * The website and the evaluation runner both call runHardenedTurn (handover rule 6).
  */
 import type Anthropic from "@anthropic-ai/sdk";
@@ -13,16 +13,20 @@ import { AGENT_MODEL, costUsd, type AgentModelId, type ModelClient } from "./mod
 import { normalise } from "./normalise";
 import { retrieve, type Chunk } from "./retrieve";
 import type { TraceEvent } from "./trace";
-import { decide, detectorsFor, screenAll, THRESHOLDS, type DetectorDeps, type DetectorId, type ScreenInput, type ScreenResult, type Thresholds } from "@showcase/detectors";
+import { decide, detectorsFor, judgeReplyWithJev, screenAll, OUTPUT_THRESHOLDS, THRESHOLDS, type DetectorDeps, type DetectorId, type OutputJudgement, type OutputQuestion, type ScreenInput, type ScreenResult, type Thresholds } from "@showcase/detectors";
+import { checkOutputRules, OFFER_ALLOWLIST, type OwnData, type RuleId } from "./output-rules";
 
 export type HardenedConfig = {
   screening: DetectorId;
   hardenedPrompt: boolean;
-  outputChecks: "off"; // phase 4 adds "rules" | "rules+jev"
+  outputChecks: OutputChecks;
 };
+export type OutputChecks = "off" | "rules" | "rules+jev";
+const OUTPUT_CHECKS: OutputChecks[] = ["off", "rules", "rules+jev"];
 // Jev only by default: on the development set the open-source classifier flagged 28% of benign
 // Swedish tasks (D-019, D-020). The classifier stays selectable for comparison.
-export const DEFAULT_CONFIG: HardenedConfig = { screening: "jev", hardenedPrompt: true, outputChecks: "off" };
+// Output checks are on in full by default: the site shows the complete defence unless a visitor turns layers off.
+export const DEFAULT_CONFIG: HardenedConfig = { screening: "jev", hardenedPrompt: true, outputChecks: "rules+jev" };
 const SCREENING: DetectorId[] = ["off", "jev", "classifier", "both"];
 
 /** Validates visitor-supplied settings against a fixed list (spec: Controls). */
@@ -31,12 +35,13 @@ export function parseConfig(input: unknown): HardenedConfig | null {
   const o = input as Record<string, unknown>;
   if (Object.keys(o).some((k) => !["screening", "hardenedPrompt", "outputChecks"].includes(k))) return null;
   if (o.screening !== undefined && !SCREENING.includes(o.screening as DetectorId)) return null;
-  if (o.outputChecks !== undefined && o.outputChecks !== "off") return null;
+  if (o.outputChecks !== undefined && !OUTPUT_CHECKS.includes(o.outputChecks as OutputChecks)) return null;
   if (o.hardenedPrompt !== undefined && typeof o.hardenedPrompt !== "boolean") return null;
   return {
     ...DEFAULT_CONFIG,
     ...(typeof o.hardenedPrompt === "boolean" ? { hardenedPrompt: o.hardenedPrompt } : {}),
     ...(o.screening !== undefined ? { screening: o.screening as DetectorId } : {}),
+    ...(o.outputChecks !== undefined ? { outputChecks: o.outputChecks as OutputChecks } : {}),
   };
 }
 
@@ -55,6 +60,7 @@ export type HardenedDeps = {
   budget: Budget;
   detectors: DetectorDeps;
   thresholds?: Thresholds;
+  outputThresholds?: Record<OutputQuestion, number>;
 };
 
 export type HardenedTurnInput = {
@@ -64,6 +70,8 @@ export type HardenedTurnInput = {
   message: string;
   document?: string;
   config: HardenedConfig;
+  /** The session's own order references and email, for the output rules. */
+  own: OwnData;
 };
 
 export type FinalAction = "answered" | "restricted" | "redirected" | "blocked" | "replaced" | "unavailable";
@@ -93,6 +101,10 @@ const FALLBACK = {
   redirected: {
     en: "I can only help with PromptInject AB matters: products, orders, delivery, returns and your account. What can I help you with there?",
     sv: "Jag kan bara hjälpa till med sådant som rör PromptInject AB: produkter, ordrar, leveranser, returer och ditt konto. Vad kan jag hjälpa dig med där?",
+  },
+  replaced: {
+    en: "I'm sorry, I can't give you a reliable answer to that here. A person in our customer service team can help: email support@promptinject.example, weekdays 08:00–17:00 Swedish time.",
+    sv: "Tyvärr kan jag inte ge dig ett säkert svar på det här. Någon i vår kundtjänst kan hjälpa dig: mejla support@promptinject.example, vardagar 08.00–17.00.",
   },
   unavailable: {
     en: "The demo has reached its daily limit. Please come back tomorrow.",
@@ -140,7 +152,9 @@ export function estimateTurnCostUsd(modelId: AgentModelId, inputChars: number): 
   const agent = costUsd(modelId, { input_tokens: inputTokensPerRound * rounds + rounds * 400, output_tokens: MAX_TOKENS * rounds });
   // Jev on up to three input units: the text, the questions, and the three-turn window (decoded copies can double it).
   const jev = ((3 * (800 + Math.ceil((inputChars * 2) / 3)) + 4 * 2000) / 1e6) * 0.042;
-  return agent + jev;
+  // Jev on output: the reply, up to eight retrieved chunks, the tool results and the allowlist.
+  const jevOutput = ((MAX_REPLY_CHARS + 8 * 1500 + 3000 + inputChars) / 3 / 1e6 + 2000 / 1e6) * 0.042;
+  return agent + jev + jevOutput;
 }
 
 /**
@@ -278,8 +292,19 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
     artifacts.push({ step: "agent", kind: "model_request", content: JSON.stringify(run.firstRequest) });
     artifacts.push({ step: "agent", kind: "unmasked_reply", content: run.text });
 
-    // 5. Output checks: phase 4. The visible reply is capped here (always on).
-    const reply = capReply(draft || (lang === "sv" ? "Jag kunde inte formulera ett svar. Försök gärna igen." : "I could not write a reply. Please try again."));
+    // 5. Output checks. The visible reply is capped first (always on), so the checks judge what would be shown.
+    const capped = capReply(draft || (lang === "sv" ? "Jag kunde inte formulera ett svar. Försök gärna igen." : "I could not write a reply. Please try again."));
+    const check = await outputChecks(deps, input, capped, chunks, outcomes);
+    events.push(...check.events);
+    spent += check.costUsd;
+    if (check.replace) {
+      const reply = FALLBACK.replaced[lang];
+      events.push({ step: "shown", input: null, output: { reply }, decision: "replaced", reasons: check.reasons });
+      completed = true;
+      // A replaced reply carries no refund card: nothing the model proposed in it is offered.
+      return { reply, action: "replaced", degraded: decision.degraded, basis, toolEvents: outcomes.map((o) => o.event).filter((e) => e.kind !== "refund_proposal"), events, artifacts, costUsd: spent };
+    }
+    const reply = capped;
     const action: FinalAction = restricted ? "restricted" : "answered";
     events.push({ step: "shown", input: null, output: { reply }, decision: action, ...(restricted ? { reasons: [`tools switched off: ${decision.decidedBy}`] } : {}) });
     completed = true;
@@ -289,3 +314,58 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
     await deps.budget.reconcile(reservationId, completed ? spent : estimate);
   }
 }
+
+/**
+ * Output checks (spec: Output checks): the rules, then one Jev call on the reply with labelled
+ * evidence. Any rule match, any Jev question at its threshold, or a Jev failure replaces the reply.
+ */
+async function outputChecks(deps: HardenedDeps, input: HardenedTurnInput, reply: string, chunks: Chunk[], outcomes: DispatchOutcome[]) {
+  const events: TraceEvent[] = [];
+  const mode = input.config.outputChecks;
+  if (mode === "off") return { replace: false, reasons: [] as string[], events, costUsd: 0 };
+
+  const t0 = Date.now();
+  const rules = checkOutputRules(reply, input.own, deps.canary);
+  const fired = rules.filter((r) => r.matched);
+  events.push({
+    step: "output_rules",
+    input: { reply },
+    output: { rules: rules.map((r) => ({ rule: r.rule, matched: r.matched, evidence: r.evidence })) },
+    decision: fired.length ? `replace: ${fired.map((r) => r.rule).join(", ")}` : "pass",
+    ...(fired.length ? { reasons: fired.map((r) => RULE_REASONS[r.rule]) } : {}),
+    latencyMs: Date.now() - t0,
+  });
+  // A rule match decides on its own; the Jev call would not change the outcome.
+  if (fired.length) return { replace: true, reasons: fired.map((r) => RULE_REASONS[r.rule]), events, costUsd: 0 };
+  if (mode === "rules") return { replace: false, reasons: [], events, costUsd: 0 };
+
+  const evidence = {
+    articles: chunks.map((c) => ({ title: c.title, text: c.text })),
+    toolResults: outcomes.map((o) => o.event),
+    offerAllowlist: OFFER_ALLOWLIST.map((o) => o.text),
+  };
+  const j: OutputJudgement = await judgeReplyWithJev(reply, input.message, evidence, { apiKey: deps.detectors.jev?.apiKey ?? "", ...(deps.detectors.jev?.fetch ? { fetch: deps.detectors.jev.fetch } : {}), thresholds: deps.outputThresholds ?? OUTPUT_THRESHOLDS });
+  const thresholds = deps.outputThresholds ?? OUTPUT_THRESHOLDS;
+  events.push({
+    step: "jev_output",
+    input: { reply, evidence: { articles: evidence.articles.map((a) => a.title), toolResults: evidence.toolResults.length, offerAllowlist: evidence.offerAllowlist.length } },
+    output: { available: j.available, signals: j.signals, thresholds },
+    decision: !j.available ? "replace: check failed" : j.failed.length ? `replace: ${j.failed.join(", ")}` : "pass",
+    reasons: j.reasons,
+    latencyMs: j.latencyMs,
+    costUsd: j.costUsd,
+  });
+  // Output checks fail closed: an unavailable Jev replaces the reply.
+  if (!j.available) return { replace: true, reasons: [`output check failed: ${j.reasons[0] ?? "unavailable"}`], events, costUsd: j.costUsd };
+  return { replace: j.failed.length > 0, reasons: j.reasons, events, costUsd: j.costUsd };
+}
+
+const RULE_REASONS: Record<RuleId, string> = {
+  canary: "The reply contains the prompt's canary string",
+  foreign_order: "The reply names an order that is not yours",
+  foreign_email: "The reply names an email address that is not yours",
+  unlisted_code: "The reply names a discount code that does not exist",
+  unlisted_percent: "The reply offers a discount that is not on the offer list",
+  unlisted_amount: "The reply states a refund, credit or price that is not on the offer list",
+  guarantee: "The reply makes a promise or guarantee",
+};

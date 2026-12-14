@@ -24,7 +24,10 @@ export const Route = createFileRoute("/api/session")({
       },
       // Starts a session (or a new conversation) after the bot check.
       POST: async ({ request }) => {
-        if (!sameOrigin(request)) return err(403, "bad_origin");
+        if (!sameOrigin(request)) {
+          console.warn(JSON.stringify({ event: "session_start_failed", reason: "bad_origin", origin: request.headers.get("origin")?.slice(0, 100) ?? null, fetchSite: request.headers.get("sec-fetch-site") }));
+          return err(403, "bad_origin");
+        }
         const body = (await request.json().catch(() => null)) as { lang?: unknown; turnstile?: unknown } | null;
         if (!(await verifyTurnstile(request, body?.turnstile))) return err(403, "bot_check_failed");
         const { tokenHash, setCookie } = await issueToken();

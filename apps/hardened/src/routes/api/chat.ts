@@ -32,6 +32,7 @@ export const Route = createFileRoute("/api/chat")({
         try {
           const position = (await env.DB.prepare("SELECT count(*) AS n FROM turns WHERE session_id = ?").bind(s.id).first<{ n: number }>())?.n ?? 0;
           const spend = quota.spend();
+          const mask = await maskContextFor(env.DB, s, env.CANARY_HARDENED_PROMPT);
           const result = await runHardenedTurn(
             {
               ai: env.AI,
@@ -45,10 +46,9 @@ export const Route = createFileRoute("/api/chat")({
                 reconcile: (id, actual) => spend.reconcile(id, actual, Date.now()),
               },
             },
-            { scope: { sessionId: s.id, customerId: s.customerId }, history: await loadHistory(env.DB, s.id), message, ...(document ? { document } : {}), config: s.config },
+            { scope: { sessionId: s.id, customerId: s.customerId }, history: await loadHistory(env.DB, s.id), message, ...(document ? { document } : {}), config: s.config, own: { emails: mask.ownEmails, orderRefs: mask.ownOrderRefs } },
           );
           blocked = result.action === "blocked";
-          const mask = await maskContextFor(env.DB, s, env.CANARY_HARDENED_PROMPT);
           const turnId = await storeTurn(env.DB, s, position, { message, ...(document ? { document } : {}) }, result, mask);
           for (const e of result.toolEvents) {
             if (e.kind === "order_status" && !e.found) console.log(JSON.stringify({ event: "ownership_check_failed", session: s.id }));

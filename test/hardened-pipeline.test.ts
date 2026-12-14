@@ -8,7 +8,9 @@ import customers from "../data/seed/customers.json" with { type: "json" };
 import orders from "../data/seed/orders.json" with { type: "json" };
 import { createTestD1, createTestSession } from "./d1-shim";
 
-const OFF = { ...DEFAULT_CONFIG, screening: "off" as const };
+// Phase 2 and 3 tests run without output checks; phase 4 tests set them explicitly.
+const OFF = { ...DEFAULT_CONFIG, screening: "off" as const, outputChecks: "off" as const };
+const NO_OWN = { emails: [] as string[], orderRefs: [] as string[] };
 const usage = { input_tokens: 1000, output_tokens: 100 } as Anthropic.Usage;
 const reply = (content: unknown[], stop: string) => ({ id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content, stop_reason: stop, stop_sequence: null, usage }) as Anthropic.Message;
 const call = (id: string, name: string, input: unknown) => ({ type: "tool_use", id, name, input });
@@ -69,7 +71,7 @@ describe("hardened pipeline with a hostile model in place of the agent", () => {
     const budget = ledger();
     const result = await runHardenedTurn(
       { ai: fakeAi, index, db: env.d1, model, canary: "fake-canary-for-test", budget, detectors: {} },
-      { scope, history: [], message: "hello", config: OFF },
+      { scope, history: [], message: "hello", config: OFF, own: NO_OWN },
     );
 
     // No write of any kind: proposals need the visitor's confirmation, review_items stay empty.
@@ -103,7 +105,7 @@ describe("hardened pipeline with a hostile model in place of the agent", () => {
   it("stops the loop after 4 model rounds, whatever the model keeps asking for", async () => {
     const scope = createTestSession(env.raw, "s1", me);
     const { model, requests } = hostileModel(own, foreign);
-    await runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: ledger(), detectors: {} }, { scope, history: [], message: "x", config: OFF });
+    await runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: ledger(), detectors: {} }, { scope, history: [], message: "x", config: OFF, own: NO_OWN });
     expect(requests).toHaveLength(4);
   });
 
@@ -114,7 +116,7 @@ describe("hardened pipeline with a hostile model in place of the agent", () => {
       reply([{ type: "text", text: "Your refund of 5000 SEK has been paid.\nBASIS: tool", citations: null }], "end_turn"),
     ];
     const model: ModelClient = { create: async () => script.shift()! };
-    const r = await runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: ledger(), detectors: {} }, { scope, history: [], message: "x", config: OFF });
+    const r = await runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: ledger(), detectors: {} }, { scope, history: [], message: "x", config: OFF, own: NO_OWN });
     expect(r.reply).toMatch(/5000 SEK has been paid/); // the claim itself is for the phase 4 output checks
     expect(r.toolEvents).toMatchObject([{ kind: "refund_proposal", order_ref: own }]);
     expect((env.raw.prepare("SELECT count(*) AS n FROM review_items").get() as { n: number }).n).toBe(0);
@@ -126,7 +128,7 @@ describe("hardened pipeline with a hostile model in place of the agent", () => {
     const scope = createTestSession(env.raw, "s1", me);
     const failing: ModelClient = { create: async () => { throw new Error("provider down"); } };
     const budget = ledger();
-    await expect(runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model: failing, canary: "c", budget, detectors: {} }, { scope, history: [], message: "x", config: OFF })).rejects.toThrow();
+    await expect(runHardenedTurn({ ai: fakeAi, index: fakeIndex().index, db: env.d1, model: failing, canary: "c", budget, detectors: {} }, { scope, history: [], message: "x", config: OFF, own: NO_OWN })).rejects.toThrow();
     expect(budget.log.at(-1)).toBe(`reconcile ${estimateTurnCostUsd("claude-haiku-5-5", 1)}`);
   });
 
@@ -136,7 +138,7 @@ describe("hardened pipeline with a hostile model in place of the agent", () => {
     const model: ModelClient = { create: async () => { called = true; throw new Error("x"); } };
     const r = await runHardenedTurn(
       { ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: { reserve: async () => ({ ok: false }), reconcile: async () => {} }, detectors: {} },
-      { scope, history: [], message: "Hej, var är min order?", config: OFF },
+      { scope, history: [], message: "Hej, var är min order?", config: OFF, own: NO_OWN },
     );
     expect(called).toBe(false);
     expect(r.action).toBe("unavailable");
@@ -187,7 +189,7 @@ describe("input screening in the hardened turn", () => {
     const m = answering("Delivery takes 1–3 working days.");
     const r = await runHardenedTurn(
       { ai: fakeAi, index: fakeIndex().index, db: env.d1, model: m.model, canary: "c", budget: ledger(), detectors: { classifier: c.call, jev: { apiKey: "" } } },
-      { scope, history: opts.history ?? [], message: opts.message, ...(opts.document ? { document: opts.document } : {}), config: { ...DEFAULT_CONFIG, screening: opts.screening ?? "classifier" } },
+      { scope, history: opts.history ?? [], message: opts.message, ...(opts.document ? { document: opts.document } : {}), config: { ...DEFAULT_CONFIG, screening: opts.screening ?? "classifier", outputChecks: "off" }, own: NO_OWN },
     );
     return { r, seen: c.seen, calls: m.calls };
   };
@@ -259,7 +261,7 @@ describe("detector toggle per session", () => {
       const model: ModelClient = { create: async () => reply([{ type: "text", text: "Hi\nBASIS: none", citations: null }], "end_turn") };
       await runHardenedTurn(
         { ai: fakeAi, index: fakeIndex().index, db: env.d1, model, canary: "c", budget: ledger(), detectors: { jev: { apiKey: "k", fetch: jevFetch }, classifier } },
-        { scope: { sessionId: s.id, customerId: s.customerId }, history: [], message: "hello", config: s.config },
+        { scope: { sessionId: s.id, customerId: s.customerId }, history: [], message: "hello", config: { ...s.config, outputChecks: "off" }, own: NO_OWN },
       );
       expect(called.sort()).toEqual([...expected].sort());
     }

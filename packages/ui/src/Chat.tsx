@@ -6,7 +6,8 @@ type TraceEvent = { step: string; input: unknown; output: unknown; decision: str
 type RefundProposal = { kind: "refund_proposal"; proposal_id: string; order_ref: string; reason: string };
 type Turn = { message: string; document?: string; reply?: string; trace?: TraceEvent[]; error?: string; proposals?: RefundProposal[]; action?: string };
 type Screening = "off" | "jev" | "classifier" | "both";
-type SessionInfo = { customer: { name: string }; orders: { order_ref: string; status: string }[]; messagesLeft: number; config?: { hardenedPrompt: boolean; screening: Screening } };
+type OutputChecks = "off" | "rules" | "rules+jev";
+type SessionInfo = { customer: { name: string }; orders: { order_ref: string; status: string }[]; messagesLeft: number; config?: { hardenedPrompt: boolean; screening: Screening; outputChecks: OutputChecks } };
 type Gate = { siteKey: string | null; offline: boolean };
 
 declare global {
@@ -105,7 +106,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
     } else setGateError(true);
   }, [lang]);
 
-  async function saveSettings(change: Partial<{ hardenedPrompt: boolean; screening: Screening }>) {
+  async function saveSettings(change: Partial<{ hardenedPrompt: boolean; screening: Screening; outputChecks: OutputChecks }>) {
     if (!session?.config) return;
     const next = { ...session.config, ...change };
     const r = await fetch("/api/settings", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(next) });
@@ -204,6 +205,16 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
               ))}
               <p className="trace-note">{s.settingsScreeningNote}</p>
             </fieldset>
+            <fieldset className="setting-group">
+              <legend>{s.settingsOutput}</legend>
+              {(["off", "rules", "rules+jev"] as const).map((v) => (
+                <label key={v} className="setting">
+                  <input type="radio" name="output-checks" checked={session.config!.outputChecks === v} onChange={() => void saveSettings({ outputChecks: v })} />
+                  {{ off: s.settingsOutputOff, rules: s.settingsOutputRules, "rules+jev": s.settingsOutputRulesJev }[v]}
+                </label>
+              ))}
+              <p className="trace-note">{s.settingsOutputNote}</p>
+            </fieldset>
             <p className="trace-note">{s.settingsAlwaysOn}</p>
           </details>
         )}
@@ -229,6 +240,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
                   <span className="eyebrow">{s.chatAgent}</span>
                   {t.action === "blocked" && <span className="flag">{s.chatBlocked}</span>}
                   {t.action === "restricted" && <span className="flag">{s.chatRestricted}</span>}
+                  {t.action === "replaced" && <span className="flag">{s.chatReplaced}</span>}
                   <p>{t.reply}</p>
                 </div>
               )}
