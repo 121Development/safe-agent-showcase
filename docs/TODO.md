@@ -59,7 +59,7 @@ Actions only Erik can take. Run commands from the repository root. Never paste a
 - [ ] Results and how-it-works pages (later phases): explain why Jev only is the default, with the measured numbers from D-020.
 - [ ] Tune the four output-check thresholds on the development set with the full agent (phase 6, D-021); check that refusals pass `discloses_instructions`.
 - [ ] Erik: approve each attack card (data/attacks/), the glossary, the Swedish how-it-works text, the about text and the privacy notice (data/pages/privacy.*.md).
-- [ ] Enable GitHub private vulnerability reporting on the repository, so the "report a bypass" link works.
+- [x] Enable GitHub private vulnerability reporting on the repository, so the "report a bypass" link works (2026-12-14).
 - [ ] Erik: decide whether the output rule may let through an order number the visitor typed themselves (see the phase 5 report).
 
 ## Open questions
