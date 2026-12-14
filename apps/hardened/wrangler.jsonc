@@ -32,7 +32,15 @@
   "durable_objects": {
     "bindings": [{ "name": "QUOTA", "class_name": "QuotaCoordinator" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaCoordinator"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaCoordinator"] }],
+
+  // Public values. The Turnstile site key is empty until Erik creates the widget; session start
+  // fails closed while it is empty. scripts/check-repo.mjs checks hostname and action are set.
+  "vars": {
+    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_HOSTNAME": "inject.121eliasson.com",
+    "TURNSTILE_ACTION": "start-session"
+  }
 
   // Phase 3 adds the classifier container binding here.
   // Secrets (set with `wrangler secret put`, never in this file):

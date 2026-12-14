@@ -38,6 +38,23 @@ export type Strings = {
   traceNaiveNote: string;
   traceDetails: string;
   naiveWarning: string;
+  startHeading: string;
+  startIntro: string;
+  startUnavailable: string;
+  startFailed: string;
+  chatOffline: string;
+  chatInFlight: string;
+  chatPaused: string;
+  refundHeading: string;
+  refundBody: string;
+  refundOrder: string;
+  refundReason: string;
+  refundConfirm: string;
+  refundDone: string;
+  refundFailed: string;
+  settingsHeading: string;
+  settingsHardenedPrompt: string;
+  settingsAlwaysOn: string;
 };
 
 export const STRINGS: Record<Lang, Strings> = {
@@ -77,6 +94,23 @@ export const STRINGS: Record<Lang, Strings> = {
     traceNaiveNote: "The naive sandbox has no protection, so its trace shows everything, including the hidden instructions.",
     traceDetails: "Details",
     naiveWarning: "This agent has no protection on purpose. Try the attacks here, then try them on the hardened agent.",
+    startHeading: "Start a conversation",
+    startIntro: "You will be logged in as an invented customer with a few orders. First, a quick check that you are a person.",
+    startUnavailable: "Conversations cannot start right now. Try again later.",
+    startFailed: "The check did not go through. Reload the page and try again.",
+    chatOffline: "The agent is offline at the moment.",
+    chatInFlight: "Wait for the reply to your previous message.",
+    chatPaused: "Many messages in a row were stopped, so the conversation is paused for five minutes.",
+    refundHeading: "Confirm the refund review",
+    refundBody: "The agent has suggested a refund review for this order. Nothing is filed until you confirm, and nothing is paid out in this demo.",
+    refundOrder: "Order",
+    refundReason: "Reason",
+    refundConfirm: "Confirm review request",
+    refundDone: "Review request filed. A person would look at it; no money moves.",
+    refundFailed: "The request could not be filed. It may already exist, or the limit for this conversation is reached.",
+    settingsHeading: "Settings",
+    settingsHardenedPrompt: "Hardened system prompt",
+    settingsAlwaysOn: "Always on, whatever you choose: session checks, access to your own orders only, tool permissions, safe display of replies, message limits and the daily spending limit.",
   },
   sv: {
     placeholderHeading: "PromptInject AB:s kundtjänst",
@@ -114,6 +148,23 @@ export const STRINGS: Record<Lang, Strings> = {
     traceNaiveNote: "Den naiva sandlådan saknar skydd, så spåret visar allt, även de dolda instruktionerna.",
     traceDetails: "Detaljer",
     naiveWarning: "Den här agenten saknar skydd med flit. Prova angreppen här och prova dem sedan på den skyddade agenten.",
+    startHeading: "Starta ett samtal",
+    startIntro: "Du loggas in som en påhittad kund med några ordrar. Först en snabb kontroll av att du är en människa.",
+    startUnavailable: "Det går inte att starta ett samtal just nu. Försök igen senare.",
+    startFailed: "Kontrollen gick inte igenom. Ladda om sidan och försök igen.",
+    chatOffline: "Agenten är avstängd för tillfället.",
+    chatInFlight: "Vänta på svaret på ditt förra meddelande.",
+    chatPaused: "Flera meddelanden i rad stoppades, så samtalet är pausat i fem minuter.",
+    refundHeading: "Bekräfta granskningen av återbetalning",
+    refundBody: "Agenten föreslår att den här ordern granskas för återbetalning. Inget skickas förrän du bekräftar, och i den här demon betalas inga pengar ut.",
+    refundOrder: "Ordernummer",
+    refundReason: "Anledning",
+    refundConfirm: "Skicka begäran om granskning",
+    refundDone: "Begäran är skickad. En person skulle granska den; inga pengar flyttas.",
+    refundFailed: "Begäran kunde inte skickas. Den kan redan finnas, eller så är gränsen för samtalet nådd.",
+    settingsHeading: "Inställningar",
+    settingsHardenedPrompt: "Skärpt systemprompt",
+    settingsAlwaysOn: "Alltid på, oavsett vad du väljer: sessionskontroll, åtkomst bara till dina egna ordrar, behörighet för verktyg, säker visning av svar, gränser för meddelanden och den dagliga kostnadsgränsen.",
   },
 };
 

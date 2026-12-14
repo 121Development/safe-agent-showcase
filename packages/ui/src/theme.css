@@ -112,3 +112,15 @@ main { flex: 1; }
 .trace-step-head .step { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); min-width: 5.5rem; }
 .trace-step-head .meta { margin-left: auto; color: var(--subtle); font-size: 12.5px; }
 .trace pre { margin: 0.5rem 0 0; padding: 0.75rem; background: var(--wash); border: 1px solid var(--line); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; }
+
+/* Hardened agent: bot-check gate, settings and the refund confirmation card */
+.gate { padding: 2rem 0; }
+.gate h2 { margin-top: 0; }
+.settings { margin: 0 0 1rem; font-size: 14px; }
+.settings summary { cursor: pointer; color: var(--subtle); }
+.setting { display: flex; gap: 0.5rem; align-items: center; margin: 0.75rem 0 0.25rem; }
+.refund-card { margin: 0.75rem 0 0; padding: 1rem; border: 1px solid var(--accent); background: var(--wash); font-size: 14px; }
+.refund-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
+.refund-card dt { color: var(--subtle); }
+.refund-card dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--font-mono, "Fragment Mono", monospace); }

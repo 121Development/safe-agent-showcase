@@ -4,6 +4,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url).pathname;
 const failures = [];
@@ -18,7 +19,15 @@ function* walk(dir) {
     else yield p;
   }
 }
-const files = [...walk(root)].map((p) => relative(root, p));
+// Check what git would commit: tracked files plus untracked files that are not ignored.
+// Outside a git checkout, fall back to walking the tree.
+let files;
+try {
+  files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8" })
+    .split("\0").filter((f) => f && existsSync(join(root, f)) && !f.split("/").some((part) => SKIP_DIRS.has(part)));
+} catch {
+  files = [...walk(root)].map((p) => relative(root, p));
+}
 const read = (f) => readFileSync(join(root, f), "utf8");
 const isText = (f) => /\.(m?[jt]sx?|json|jsonc|md|sql|ya?ml|toml|py|txt|html|css)$/.test(f) || f.endsWith("Dockerfile");
 
@@ -40,6 +49,14 @@ for (const doc of ["docs/SPEC.md", "docs/HANDOVER.md", "docs/DECISIONS.md", "AGE
   }
 }
 
+// Bot check configuration: hostname and action must be pinned, and the secret is never a var.
+{
+  const cfg = read("apps/hardened/wrangler.jsonc").replace(/\/\/.*$/gm, "");
+  if (!/"TURNSTILE_HOSTNAME":\s*"[a-z0-9.-]+"/.test(cfg)) fail("edge", "apps/hardened/wrangler.jsonc must set TURNSTILE_HOSTNAME");
+  if (!/"TURNSTILE_ACTION":\s*"[a-z-]+"/.test(cfg)) fail("edge", "apps/hardened/wrangler.jsonc must set TURNSTILE_ACTION");
+  if (/TURNSTILE_SECRET|ANTHROPIC_API_KEY|CANARY_/.test(cfg)) fail("rule 4", "apps/hardened/wrangler.jsonc must not hold secrets as vars");
+}
+
 // Rule 4: no secrets or env files in the repository.
 const SECRET_PATTERNS = [
   [/sk-ant-[A-Za-z0-9_-]{10,}/, "Anthropic API key"],
@@ -52,6 +69,15 @@ for (const f of files) {
   if (!isText(f) || f === "scripts/check-repo.mjs") continue;
   const text = read(f);
   for (const [re, what] of SECRET_PATTERNS) if (re.test(text)) fail("rule 4", `${f} looks like it contains ${what}`);
+}
+
+// Rule 4: local secret files must be ignored by git, so they can never be committed by accident.
+for (const probe of ["apps/hardened/.dev.vars", "apps/naive/.dev.vars", ".env", "services/quota/.dev.vars"]) {
+  try {
+    execFileSync("git", ["check-ignore", "-q", probe], { cwd: root });
+  } catch (e) {
+    if (e.status === 1) fail("rule 4", `${probe} is not ignored by .gitignore`);
+  }
 }
 
 // Rule 7: holdout scenarios are referenced only by the release evaluation command.

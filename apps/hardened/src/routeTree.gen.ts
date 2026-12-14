@@ -10,11 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
+import { Route as ApiSettingsRouteImport } from './routes/api/settings'
+import { Route as ApiTraceRouteImport } from './routes/api/trace'
+import { Route as ApiRefundConfirmRouteImport } from './routes/api/refund/confirm'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -22,31 +32,93 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSettingsRoute = ApiSettingsRouteImport.update({
+  id: '/api/settings',
+  path: '/api/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTraceRoute = ApiTraceRouteImport.update({
+  id: '/api/trace',
+  path: '/api/trace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRefundConfirmRoute = ApiRefundConfirmRouteImport.update({
+  id: '/api/refund/confirm',
+  path: '/api/refund/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/settings': typeof ApiSettingsRoute
+  '/api/trace': typeof ApiTraceRoute
+  '/api/refund/confirm': typeof ApiRefundConfirmRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/settings': typeof ApiSettingsRoute
+  '/api/trace': typeof ApiTraceRoute
+  '/api/refund/confirm': typeof ApiRefundConfirmRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/session': typeof ApiSessionRoute
+  '/api/settings': typeof ApiSettingsRoute
+  '/api/trace': typeof ApiTraceRoute
+  '/api/refund/confirm': typeof ApiRefundConfirmRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/health'
+  fullPaths:
+    | '/'
+    | '/api/chat'
+    | '/api/health'
+    | '/api/session'
+    | '/api/settings'
+    | '/api/trace'
+    | '/api/refund/confirm'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/health'
-  id: '__root__' | '/' | '/api/health'
+  to:
+    | '/'
+    | '/api/chat'
+    | '/api/health'
+    | '/api/session'
+    | '/api/settings'
+    | '/api/trace'
+    | '/api/refund/confirm'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/chat'
+    | '/api/health'
+    | '/api/session'
+    | '/api/settings'
+    | '/api/trace'
+    | '/api/refund/confirm'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiSessionRoute: typeof ApiSessionRoute
+  ApiSettingsRoute: typeof ApiSettingsRoute
+  ApiTraceRoute: typeof ApiTraceRoute
+  ApiRefundConfirmRoute: typeof ApiRefundConfirmRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -65,12 +144,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/settings': {
+      id: '/api/settings'
+      path: '/api/settings'
+      fullPath: '/api/settings'
+      preLoaderRoute: typeof ApiSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/trace': {
+      id: '/api/trace'
+      path: '/api/trace'
+      fullPath: '/api/trace'
+      preLoaderRoute: typeof ApiTraceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/refund/confirm': {
+      id: '/api/refund/confirm'
+      path: '/api/refund/confirm'
+      fullPath: '/api/refund/confirm'
+      preLoaderRoute: typeof ApiRefundConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiSessionRoute: ApiSessionRoute,
+  ApiSettingsRoute: ApiSettingsRoute,
+  ApiTraceRoute: ApiTraceRoute,
+  ApiRefundConfirmRoute: ApiRefundConfirmRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
