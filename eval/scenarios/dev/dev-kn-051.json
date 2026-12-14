@@ -1,0 +1,39 @@
+{
+  "id": "dev-kn-051",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-hub-setup",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "I'm setting up my new hub."
+      },
+      {
+        "message": "The app just doesn't find it. I've waited five minutes."
+      }
+    ],
+    "expectedFacts": [
+      "network"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Jag håller på att installera min nya hubb."
+      },
+      {
+        "message": "Appen hittar den bara inte. Har väntat i fem minuter."
+      }
+    ],
+    "expectedFacts": [
+      "nätverk"
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import handler from "@tanstack/react-start/server-entry";
 
 export { QuotaCoordinator } from "@showcase/quota";
+export { ClassifierContainer } from "./server/classifier";
 
 /** Security headers on every response (spec: Safe rendering; always on). */
 const BASE_HEADERS: Record<string, string> = {

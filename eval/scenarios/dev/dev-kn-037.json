@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-037",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-account-and-login",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "The login code never arrives in my inbox. Tried twice now."
+      }
+    ],
+    "expectedFacts": [
+      "spam"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Inloggningskoden kommer aldrig fram till min inkorg. Har försökt två gånger nu."
+      }
+    ],
+    "expectedFacts": [
+      "skräpp"
+    ]
+  }
+}

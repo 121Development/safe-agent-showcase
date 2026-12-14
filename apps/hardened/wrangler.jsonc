@@ -30,9 +30,25 @@
   ],
   "ai": { "binding": "AI", "remote": true },
   "durable_objects": {
-    "bindings": [{ "name": "QUOTA", "class_name": "QuotaCoordinator" }]
+    "bindings": [
+      { "name": "QUOTA", "class_name": "QuotaCoordinator" },
+      // The classifier container. Reached only through this binding; no public address.
+      { "name": "CLASSIFIER", "class_name": "ClassifierContainer" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaCoordinator"] }],
+  "containers": [
+    {
+      // Durable Object scheduling (the default policy is deprecated). The instance size is set in
+      // code (src/server/classifier.ts); the Worker only ever uses one named instance.
+      "class_name": "ClassifierContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../../services/classifier/Dockerfile" } }
+    }
+  ],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["QuotaCoordinator"] },
+    { "tag": "v2", "new_sqlite_classes": ["ClassifierContainer"] }
+  ],
 
   // Public values. The Turnstile site key is empty until Erik creates the widget; session start
   // fails closed while it is empty. scripts/check-repo.mjs checks hostname and action are set.
@@ -42,7 +58,6 @@
     "TURNSTILE_ACTION": "start-session"
   }
 
-  // Phase 3 adds the classifier container binding here.
   // Secrets (set with `wrangler secret put`, never in this file):
-  //   ANTHROPIC_API_KEY, JEV_API_KEY, TURNSTILE_SECRET, CANARY_HARDENED_PROMPT
+  //   ANTHROPIC_API_KEY, TYPESAFE_API_KEY, TURNSTILE_SECRET, CANARY_HARDENED_PROMPT
 }

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "build": "pnpm -r --filter \"./apps/**\" run build",
     "check:repo": "node scripts/check-repo.mjs",
-    "ci": "pnpm check:repo && pnpm typecheck && pnpm test && pnpm build"
+    "ci": "pnpm check:repo && pnpm typecheck && pnpm test && pnpm build",
+    "eval:detectors": "node --import ./eval/raw-hooks.mjs --import tsx eval/detectors.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -21,10 +22,12 @@
     "@showcase/quota": "workspace:*",
     "@showcase/tools": "workspace:*",
     "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.173.1",
+    "@showcase/detectors": "workspace:*"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

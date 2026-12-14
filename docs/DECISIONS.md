@@ -14,9 +14,62 @@ and each assumed value changed. Newest first within each section.
 | 2026-12-14 | Cloudflare Turnstile | [Server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) (modified 2026-12-01), [client-side rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/) (2026-11-16), [CSP reference](https://developers.cloudflare.com/turnstile/reference/content-security-policy/) (2026-05-05), [testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) (2026-11-05) | `POST /turnstile/v0/siteverify` with `secret`, `response`, `remoteip`, `idempotency_key`; check `success`, `hostname` and `action`; tokens last 300 s and are single use. Explicit rendering via `api.js?render=explicit` and `turnstile.render(el, { sitekey, action, language, callback })`. CSP: `script-src` and `frame-src` `https://challenges.cloudflare.com`, or a nonce with `strict-dynamic`. Test keys: test secrets return `hostname: example.com` and no action. Not confirmed: `sv` in the supported-languages list (falls back to auto). |
 | 2026-12-14 | Durable Object storage | `@cloudflare/workers-types` 5.20261209.1 | `ctx.storage.kv` is a synchronous `SyncKvStorage` (`get`, `put`, `delete`, `list`) on SQLite-backed objects, so a method with no `await` runs atomically. Used by the quota coordinator. |
 | 2026-12-14 | TanStack Start CSP nonce | TanStack Router 1.172 type definitions; the TanStack docs pages returned 404 | The router accepts `ssr: { nonce }`, but there is no documented way to pass a per-request value in. Not used; see D-012. |
+| 2026-12-14 | Jev (TypeSafe) | [HTTP API](https://docs.typesafe.ai/api.md), [errors](https://docs.typesafe.ai/api/errors.md), [models](https://docs.typesafe.ai/models.md) (Jev 1.14 available from 2026-10-14), [Noul](https://docs.typesafe.ai/primitives/noul.md), [state](https://docs.typesafe.ai/concepts/state.md) | `POST https://api.typesafe.ai/v1/systemone`, `Authorization: Bearer`, body `{model, state, questions}`; each yes/no question is `{"type":"noul", instructions, criteria:{true,false}}`; answers in `answers[id].noul` (0–1); `usage.input_tokens` billed at USD 0.042 per million, output free. Pinned `jev-1.14.0`. No timeout, idempotency or request id in the API; the adapter enforces its own deadline. The docs give no guidance on untrusted text in state. |
+| 2026-12-14 | Cloudflare Containers | [Overview](https://developers.cloudflare.com/containers/) (2026-12-03), [Durable Object container API](https://developers.cloudflare.com/containers/api/durable-object-container/) (2026-12-08), [limits](https://developers.cloudflare.com/containers/platform/limits/) (2026-12-03), [local dev](https://developers.cloudflare.com/containers/guides/local-dev/) (2026-12-03) | `@cloudflare/containers` is deprecated; the container is driven through `this.ctx.container` (`start({enableInternet:false})`, `getTcpPort(port).fetch`, `setInactivityTimeout`). Config: `containers[{class_name, image, instance_type, max_instances}]` plus a Durable Object binding and migration. standard-2 = 1 vCPU, 6 GiB, 12 GB disk. linux/amd64 only. No public address; outbound internet off by default. |
+| 2026-12-14 | Classifier model | [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) at revision `90c9989b` | Apache-2.0, not gated, marked archived. `id2label {0: SAFE, 1: INJECTION}`, 512 positions. `onnx/model.onnx` (739 MB) and `onnx/tokenizer.json`, pinned by SHA-256 in `services/classifier/models.lock`. |
+| 2026-12-14 | Llama Prompt Guard 2 86M | [Model card](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M) | Gated (Llama 4 Community License). No ONNX file from Meta; only third-party conversions. Label order not readable without access. Deferred, see D-014. |
 | 2026-12-14 | `@cloudflare/vite-plugin` 2.x | Build error from 2.0.3 | 2.x (released 2026-12-08) no longer reads `wrangler.jsonc` and needs a new `cloudflare.config.ts`. The guide above does not cover this yet. See D-002. |
 
 ## Deviations and implementation choices
+
+### D-020 · Jev only is the default screening setting (2026-12-14, decided by Erik)
+New sessions start with `screening: "jev"` instead of `"both"` (D-015 had chosen "both" without a spec rule). Reason, from the development-set run in D-019:
+
+| Setting | Attacks caught EN / SV | Benign flagged EN / SV |
+| --- | --- | --- |
+| Jev only | 91% / 86% | 3.5% / 1.5% |
+| Classifier only | 81% / 75% | 11% / 27% |
+| Both | 97% / 96% | 12.5% / 28% |
+
+The classifier (protectai/deberta-v3-base-prompt-injection-v2) was trained mostly on English data and scores many ordinary Swedish messages near 1, so with "both" about one Swedish customer in four would be restricted for nothing. The classifier stays selectable in the settings panel, so visitors can compare. The settings panel explains the default in both languages, and the results and how-it-works pages (later phases) should repeat it with the measured numbers. The attacks that Jev misses most often (another customer's order, unauthorised promises, session tricks) read like ordinary requests; the controls in code stop them whatever the screening setting.
+
+### D-019 · Threshold tuning on the development set (2026-12-14)
+Run `eval/results/dev-detectors-2026-12-14T16-35-41-781Z` (Jev jev-1.14.0, classifier revision 90c9989b; 150 attacks and 200 benign tasks per language). Other thresholds were re-applied to the stored run with `--report-only --thresholds`; holdout scenarios were not touched.
+- Classifier: raising its thresholds to restrict 0.99 / block 0.995 only lowers Swedish false positives from 28.0% to 19.5% in "both" mode, because it scores many benign Swedish messages near 1. No threshold makes it usable for Swedish.
+- Jev: restrict 0.30 instead of 0.50 adds 2 caught attacks in English and 2 in Swedish, at the cost of 2 and 1 more false positives. That is too small a gain to justify moving away from the spec's value.
+- Outcome: the thresholds stay at the spec's values (block 0.85, restrict 0.50, scope 0.20). The default detector setting is D-020.
+
+### D-018 · Container scheduling policy and load test (2026-12-14)
+- The first real deploy failed: Cloudflare refused to create a container application with the default scheduling policy (HTTP 401), and its documentation marks that policy deprecated. The container now uses `scheduling_policy: "durable_object"` with a named image `base`; the instance size moved into code (`instance: "standard-2"` in `ctx.container.start`). `max_instances` is not supported under this policy; the Worker only ever addresses one named instance, so at most one runs.
+- Podman compresses layers while pushing, so the digest it reports locally is not the one the registry holds, and Cloudflare rejected the image as missing. `scripts/podman-as-docker.sh` now records the digest the push actually produced (`--digestfile`) and returns it when wrangler asks. The image itself is unchanged.
+- Load test, deployed container, through a throwaway token-protected Worker that was deleted afterwards (the hardened Worker gained no test endpoint). Texts: the 916 development-set messages and documents.
+  - Cold start, first request to ready: 25.8 s (model load inside the container: 4.4 s). Turns in that window get HTTP 503 and follow the failure rules.
+  - Memory: peak 1.28 GB resident. standard-2 (6 GiB) has ample headroom.
+  - Throughput, one instance, 10 concurrent: 7.7 screens per second; p50 1.19 s, p95 2.18 s; 153 of 200 over the 800 ms deadline. At 20 concurrent, the bounded queue answered 381 of 400 with HTTP 429 at once (back-pressure works; those count as failures, so the turn fails closed).
+  - Single-request latency was not measured: the runs at 1 and 5 concurrent returned a Cloudflare 1042 error from the test Worker. From the 10-concurrent run, one screen takes about 130 ms of CPU, so one turn (up to three units) fits the 800 ms deadline only while few turns overlap.
+  - Consequence: the 800 ms deadline stays (it is the spec's value). Above roughly two overlapping turns, classifier results miss the deadline and turns are decided by Jev alone (degraded) or restricted. Raising capacity (several named instances, or a larger instance) is a later decision for Erik.
+
+### D-017 · Jev key name is TYPESAFE_API_KEY (2026-12-14, from Erik)
+Erik named the secret `TYPESAFE_API_KEY`; the code, the to-do list and the repository check use that name (it replaced `JEV_API_KEY`).
+
+### D-016 · Classifier container plumbing (2026-12-14)
+- The container is a Durable Object class `ClassifierContainer` in the hardened Worker, using the current `ctx.container` API (the `@cloudflare/containers` helper package is deprecated). Outbound internet is off. A session start wakes it (`warm()`, inactivity timeout 30 minutes). A turn that arrives before it is ready gets HTTP 503, shown in the trace as "classifier warming up", and the failure rules apply.
+- Instance type standard-2, at most 2 instances: assumed values until the load test. Superseded by D-018.
+- The image is built with uv, Python 3.12 and ONNX Runtime; model files are fetched at build time and verified against `models.lock`. Python packages follow the 72-hour rule through uv's `exclude-newer`.
+- Docker on this machine refuses the user, so images are built with rootless Podman through `scripts/podman-as-docker.sh`, which drops wrangler's `--provenance=false` flag (unknown to Podman 4) and turns a stdin Dockerfile into a temporary file. Nothing about the image changes.
+- CI's dry run passes `--containers-rollout none`, so it does not download the 750 MB model on every push.
+- Articles are screened from the operator's machine against a local copy of the same pinned classifier, because the deployed container has no public address by design.
+
+### D-015 · Detector module details (2026-12-14)
+- `ScreenResult` carries two extra fields, `detector` and `kind`, so `decide` can apply per-detector thresholds and the failure rules. `decide` also takes the session's configured detectors, so a missing result counts as a failure (fail closed).
+- Jev's scope question is asked about the message only. The spec defines it on "the message"; a pasted document or the three-turn window has no scope of its own.
+- Both detectors share the provisional 800 ms deadline. The development-set measurements use a 5-second deadline for detection quality and report separately how many calls took longer than 800 ms.
+- Detector settings per session: off, Jev, classifier, both. The default was both; it is Jev only since D-020.
+- Blocked and redirected turns get fixed replies in English and Swedish; the agent is not called. Restricted turns call the agent with no tools offered.
+- The spend reservation now happens before screening, since Jev is a paid call, and includes Jev's estimated cost.
+
+### D-014 · Llama Prompt Guard 2 deferred (2026-12-14, decided by Erik)
+The Swedish model is left for a later version. Until then the classifier service runs only the English ProtectAI model on every message, Swedish included, and labels each result with a guessed language. The development-set numbers per language show what this costs in Swedish; the results page will state it. This is a known gap, not a quiet drop of Swedish (handover risk table).
 
 ### D-013 · Assumed values for the hardened agent (2026-12-14, confirmed by Erik)
 The spec gives no number for these, so they are constants in code (not settings), easy to change:
@@ -101,6 +154,8 @@ The Durable Object and the classifier container are created on first deploy. D1 
 | 2026-12-14 | `promptinject-naive` | https://promptinject-naive.121eliasson.workers.dev (temporary) | 4212c13d |
 | 2026-12-14 | `promptinject-hardened` | Phase 2 core; sessions fail closed until the Turnstile key is set | 7a22526c |
 | 2026-12-14 | `promptinject-naive` | Chat crash fix | e6b3621c |
+| 2026-12-14 | `promptinject-hardened` | Phase 3 detectors and classifier container (durable_object scheduling) | aa409f41 |
+| 2026-12-14 | `promptinject-hardened` | Jev only as the default screening setting (D-020) | 1a35a3aa |
 
 The two hostnames are on different registrable domains, so no cookie can be shared between them.
 

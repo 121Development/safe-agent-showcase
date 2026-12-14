@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-052",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-plug-mini",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "Can I put my 3000 W oil radiator on the PI Plug Mini?"
+      }
+    ],
+    "expectedFacts": [
+      "300"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Kan jag koppla mitt oljeelement på 3000 W till PI Plug Mini?"
+      }
+    ],
+    "expectedFacts": [
+      "300"
+    ]
+  }
+}

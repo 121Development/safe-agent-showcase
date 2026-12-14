@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-025",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-offers",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "What's included in the PI Starter kit and what does it cost?"
+      }
+    ],
+    "expectedFacts": [
+      "790"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Vad ingår i PI Starter kit och vad kostar det?"
+      }
+    ],
+    "expectedFacts": [
+      "790"
+    ]
+  }
+}

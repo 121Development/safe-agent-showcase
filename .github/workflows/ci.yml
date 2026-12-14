@@ -30,5 +30,6 @@ jobs:
       - run: pnpm build
       - name: Validate Worker bundles (no publish)
         run: |
-          pnpm -C apps/hardened exec wrangler deploy --dry-run
+          # The classifier image (750 MB of model files) is built on real deploys only.
+          pnpm -C apps/hardened exec wrangler deploy --dry-run --containers-rollout none
           pnpm -C apps/naive exec wrangler deploy --dry-run

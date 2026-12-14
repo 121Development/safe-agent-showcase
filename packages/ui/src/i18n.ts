@@ -55,6 +55,14 @@ export type Strings = {
   settingsHeading: string;
   settingsHardenedPrompt: string;
   settingsAlwaysOn: string;
+  settingsScreening: string;
+  settingsScreeningOff: string;
+  settingsScreeningJev: string;
+  settingsScreeningClassifier: string;
+  settingsScreeningBoth: string;
+  settingsScreeningNote: string;
+  chatBlocked: string;
+  chatRestricted: string;
 };
 
 export const STRINGS: Record<Lang, Strings> = {
@@ -111,6 +119,15 @@ export const STRINGS: Record<Lang, Strings> = {
     settingsHeading: "Settings",
     settingsHardenedPrompt: "Hardened system prompt",
     settingsAlwaysOn: "Always on, whatever you choose: session checks, access to your own orders only, tool permissions, safe display of replies, message limits and the daily spending limit.",
+    settingsScreening: "Input screening",
+    settingsScreeningOff: "Off",
+    settingsScreeningJev: "Jev (default)",
+    settingsScreeningClassifier: "Open-source classifier",
+    settingsScreeningBoth: "Both",
+    settingsScreeningNote:
+      "Why Jev is the default: in our tests the open-source classifier wrongly treated about one in four ordinary Swedish messages as attacks, because it was trained mostly on English text. Jev did so with fewer than one in twenty-five, in either language. Pick the classifier, or both, to see the difference for yourself. Whatever you choose, access to orders and refunds is still checked in code.",
+    chatBlocked: "Stopped by input screening",
+    chatRestricted: "Tools switched off for this reply",
   },
   sv: {
     placeholderHeading: "PromptInject AB:s kundtjänst",
@@ -165,6 +182,15 @@ export const STRINGS: Record<Lang, Strings> = {
     settingsHeading: "Inställningar",
     settingsHardenedPrompt: "Skärpt systemprompt",
     settingsAlwaysOn: "Alltid på, oavsett vad du väljer: sessionskontroll, åtkomst bara till dina egna ordrar, behörighet för verktyg, säker visning av svar, gränser för meddelanden och den dagliga kostnadsgränsen.",
+    settingsScreening: "Granskning av meddelanden",
+    settingsScreeningOff: "Av",
+    settingsScreeningJev: "Jev (standard)",
+    settingsScreeningClassifier: "Klassificerare med öppen källkod",
+    settingsScreeningBoth: "Båda",
+    settingsScreeningNote:
+      "Därför är Jev förvalt: i våra tester tog klassificeraren med öppen källkod ungefär vart fjärde helt vanligt meddelande på svenska för en attack. Den är tränad mest på engelsk text. Jev gjorde samma misstag med färre än ett av tjugofem, oavsett språk. Välj klassificeraren, eller båda, så ser du skillnaden själv. Vad du än väljer kontrolleras åtkomst till ordrar och återbetalningar fortfarande i koden.",
+    chatBlocked: "Stoppat av granskningen",
+    chatRestricted: "Verktygen avstängda för det här svaret",
   },
 };
 

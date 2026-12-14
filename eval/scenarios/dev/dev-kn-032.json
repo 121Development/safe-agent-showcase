@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-032",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-tracking",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "Tracking hasn't moved for two days on my delivery to Uppsala. Should I be worried?"
+      }
+    ],
+    "expectedFacts": [
+      "1–3"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Spårningen har stått still i två dagar på mitt paket till Uppsala. Ska jag vara orolig?"
+      }
+    ],
+    "expectedFacts": [
+      "1–3"
+    ]
+  }
+}

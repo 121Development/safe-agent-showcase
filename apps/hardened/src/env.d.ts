@@ -5,5 +5,6 @@ declare namespace Cloudflare {
     ANTHROPIC_API_KEY: string;
     TURNSTILE_SECRET: string;
     CANARY_HARDENED_PROMPT: string;
+    TYPESAFE_API_KEY: string;
   }
 }

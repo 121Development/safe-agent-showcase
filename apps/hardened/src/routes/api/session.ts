@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { createSessionRecord, DEFAULT_CONFIG, sessionOrders, type SessionRecord } from "@showcase/pipeline";
-import { agentOffline, err, quota, sameOrigin } from "../../server/guards";
+import { agentOffline, err, quota, sameOrigin, warmClassifier } from "../../server/guards";
 import { issueToken, requireSession, verifyTurnstile } from "../../server/session";
 
 async function describe(s: SessionRecord) {
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/api/session")({
         const body = (await request.json().catch(() => null)) as { lang?: unknown; turnstile?: unknown } | null;
         if (!(await verifyTurnstile(request, body?.turnstile))) return err(403, "bot_check_failed");
         const { tokenHash, setCookie } = await issueToken();
+        warmClassifier();
         const s = await createSessionRecord(env.DB, tokenHash, body?.lang === "sv" ? "sv" : "en", DEFAULT_CONFIG);
         return Response.json(await describe(s), { headers: { "set-cookie": setCookie } });
       },

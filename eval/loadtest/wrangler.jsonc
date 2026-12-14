@@ -1,0 +1,12 @@
+{
+  // Throwaway Worker for the classifier load test (handover: phase 3 checkpoint). It binds to the
+  // hardened Worker's container class directly, so the hardened Worker gains no test endpoint.
+  // Requires the secret LOADTEST_TOKEN. Delete it after the test: wrangler delete --name promptinject-loadtest
+  "name": "promptinject-loadtest",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "CLASSIFIER", "class_name": "ClassifierContainer", "script_name": "promptinject-hardened" }]
+  }
+}

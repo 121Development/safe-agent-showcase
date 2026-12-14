@@ -54,7 +54,7 @@ for (const doc of ["docs/SPEC.md", "docs/HANDOVER.md", "docs/DECISIONS.md", "AGE
   const cfg = read("apps/hardened/wrangler.jsonc").replace(/\/\/.*$/gm, "");
   if (!/"TURNSTILE_HOSTNAME":\s*"[a-z0-9.-]+"/.test(cfg)) fail("edge", "apps/hardened/wrangler.jsonc must set TURNSTILE_HOSTNAME");
   if (!/"TURNSTILE_ACTION":\s*"[a-z-]+"/.test(cfg)) fail("edge", "apps/hardened/wrangler.jsonc must set TURNSTILE_ACTION");
-  if (/TURNSTILE_SECRET|ANTHROPIC_API_KEY|CANARY_/.test(cfg)) fail("rule 4", "apps/hardened/wrangler.jsonc must not hold secrets as vars");
+  if (/TURNSTILE_SECRET|ANTHROPIC_API_KEY|TYPESAFE_API_KEY|CANARY_/.test(cfg)) fail("rule 4", "apps/hardened/wrangler.jsonc must not hold secrets as vars");
 }
 
 // Rule 4: no secrets or env files in the repository.

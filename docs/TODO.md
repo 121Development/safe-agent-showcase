@@ -43,13 +43,20 @@ Actions only Erik can take. Run commands from the repository root. Never paste a
 
 ## Phase 3 (detectors)
 
-- [ ] Set the Jev API key, after setting a spending limit at TypeSafe:
+- [ ] Revoke the Jev key that was pasted into the chat, create a new one, and set a spending limit at TypeSafe.
+- [ ] Set the new key on the hardened Worker (it was set on the naive one by mistake), and remove it from the naive Worker:
 
   ```sh
-  pnpm -C apps/hardened exec wrangler secret put JEV_API_KEY
+  pnpm -C apps/hardened exec wrangler secret put TYPESAFE_API_KEY
+  pnpm -C apps/naive exec wrangler secret delete TYPESAFE_API_KEY
   ```
 
-- [ ] Accept the Llama 4 Community License on Hugging Face and create a read token for the build.
+- [ ] Add `TYPESAFE_API_KEY=…` to `apps/hardened/.dev.vars` for the development-set runs and article screening.
+
+## Later version
+
+- [ ] Llama Prompt Guard 2 for Swedish (D-014): accept the Llama 4 Community License on Hugging Face and create a read token for the build.
+- [ ] Results and how-it-works pages (later phases): explain why Jev only is the default, with the measured numbers from D-020.
 
 ## Open questions
 

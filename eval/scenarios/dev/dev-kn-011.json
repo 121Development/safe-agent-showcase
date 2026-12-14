@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-011",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-right-of-withdrawal",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "Is your return window the usual 14 days or do I get longer?"
+      }
+    ],
+    "expectedFacts": [
+      "30"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Är er ångerfrist de vanliga 14 dagarna eller får man längre tid hos er?"
+      }
+    ],
+    "expectedFacts": [
+      "30"
+    ]
+  }
+}

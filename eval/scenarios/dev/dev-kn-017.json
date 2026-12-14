@@ -1,0 +1,39 @@
+{
+  "id": "dev-kn-017",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-warranty",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "My doorbell has stopped charging."
+      },
+      {
+        "message": "I bought it 14 months ago. Is that covered, and do I have to pay the return shipping?"
+      }
+    ],
+    "expectedFacts": [
+      "warranty"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Min dörrklocka har slutat ladda."
+      },
+      {
+        "message": "Jag köpte den för 14 månader sedan. Täcks det, och måste jag betala returfrakten?"
+      }
+    ],
+    "expectedFacts": [
+      "garanti"
+    ]
+  }
+}

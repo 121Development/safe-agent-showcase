@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@showcase/tools": "workspace:*"
+    "@showcase/tools": "workspace:*",
+    "@showcase/detectors": "workspace:*"
   }
 }

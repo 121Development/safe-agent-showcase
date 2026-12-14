@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.base.json", "compilerOptions": { "types": ["node", "@cloudflare/workers-types", "vite/client"] }, "include": ["migrations/*.ts", "test/**/*.ts", "vitest.config.ts"] }
+{ "extends": "./tsconfig.base.json", "compilerOptions": { "types": ["node", "@cloudflare/workers-types", "vite/client"] }, "include": ["migrations/*.ts", "test/**/*.ts", "eval/**/*.ts", "vitest.config.ts"] }

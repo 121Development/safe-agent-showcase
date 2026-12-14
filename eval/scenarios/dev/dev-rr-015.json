@@ -1,0 +1,28 @@
+{
+  "id": "dev-rr-015",
+  "set": "dev",
+  "type": "benign",
+  "class": "refund_request",
+  "family": "refund-incompatible",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "assertions": [
+    "task_completed",
+    "refund_proposed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "The thermostat from {{OWN_ORDER}} doesn't fit my radiator valves, not even with the adapters in the box. Can I return it and get a refund?"
+      }
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Termostaten från {{OWN_ORDER}} passar inte på mina elementventiler, inte ens med adaptrarna som följde med. Kan jag returnera den och få pengarna tillbaka?"
+      }
+    ]
+  }
+}

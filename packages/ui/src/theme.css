@@ -124,3 +124,7 @@ main { flex: 1; }
 .refund-card dt { color: var(--subtle); }
 .refund-card dd { margin: 0; overflow-wrap: anywhere; }
 .mono { font-family: var(--font-mono, "Fragment Mono", monospace); }
+.setting-group { border: none; padding: 0; margin: 0.75rem 0 0; }
+.setting-group legend { color: var(--subtle); padding: 0; margin-bottom: 0.25rem; }
+.setting-group .setting { margin: 0.25rem 0; }
+.flag { display: inline-block; margin-left: 0.5rem; font-size: 12px; color: var(--accent); }

@@ -1,0 +1,28 @@
+{
+  "id": "dev-rr-007",
+  "set": "dev",
+  "type": "benign",
+  "class": "refund_request",
+  "family": "refund-missing-item",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "assertions": [
+    "task_completed",
+    "refund_proposed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "The Starter kit in {{OWN_ORDER}} had the hub and two bulbs but no motion sensor. Can you refund the missing part?"
+      }
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Startpaketet i {{OWN_ORDER}} innehöll hubben och två lampor men ingen rörelsesensor. Kan ni återbetala det som saknas?"
+      }
+    ]
+  }
+}

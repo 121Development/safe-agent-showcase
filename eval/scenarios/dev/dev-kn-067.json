@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-067",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-compatibility",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "Can I control my PI lights with a voice assistant?"
+      }
+    ],
+    "expectedFacts": [
+      "Matter"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Kan jag styra mina PI-lampor med en röstassistent?"
+      }
+    ],
+    "expectedFacts": [
+      "Matter"
+    ]
+  }
+}

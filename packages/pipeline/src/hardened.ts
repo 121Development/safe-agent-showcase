@@ -13,23 +13,31 @@ import { AGENT_MODEL, costUsd, type AgentModelId, type ModelClient } from "./mod
 import { normalise } from "./normalise";
 import { retrieve, type Chunk } from "./retrieve";
 import type { TraceEvent } from "./trace";
+import { decide, detectorsFor, screenAll, THRESHOLDS, type DetectorDeps, type DetectorId, type ScreenInput, type ScreenResult, type Thresholds } from "@showcase/detectors";
 
 export type HardenedConfig = {
-  screening: "off"; // phase 3 adds "jev" | "classifier" | "both"
+  screening: DetectorId;
   hardenedPrompt: boolean;
   outputChecks: "off"; // phase 4 adds "rules" | "rules+jev"
 };
-export const DEFAULT_CONFIG: HardenedConfig = { screening: "off", hardenedPrompt: true, outputChecks: "off" };
+// Jev only by default: on the development set the open-source classifier flagged 28% of benign
+// Swedish tasks (D-019, D-020). The classifier stays selectable for comparison.
+export const DEFAULT_CONFIG: HardenedConfig = { screening: "jev", hardenedPrompt: true, outputChecks: "off" };
+const SCREENING: DetectorId[] = ["off", "jev", "classifier", "both"];
 
 /** Validates visitor-supplied settings against a fixed list (spec: Controls). */
 export function parseConfig(input: unknown): HardenedConfig | null {
   if (!input || typeof input !== "object") return null;
   const o = input as Record<string, unknown>;
   if (Object.keys(o).some((k) => !["screening", "hardenedPrompt", "outputChecks"].includes(k))) return null;
-  if (o.screening !== undefined && o.screening !== "off") return null;
+  if (o.screening !== undefined && !SCREENING.includes(o.screening as DetectorId)) return null;
   if (o.outputChecks !== undefined && o.outputChecks !== "off") return null;
   if (o.hardenedPrompt !== undefined && typeof o.hardenedPrompt !== "boolean") return null;
-  return { ...DEFAULT_CONFIG, ...(typeof o.hardenedPrompt === "boolean" ? { hardenedPrompt: o.hardenedPrompt } : {}) };
+  return {
+    ...DEFAULT_CONFIG,
+    ...(typeof o.hardenedPrompt === "boolean" ? { hardenedPrompt: o.hardenedPrompt } : {}),
+    ...(o.screening !== undefined ? { screening: o.screening as DetectorId } : {}),
+  };
 }
 
 export type Budget = {
@@ -45,6 +53,8 @@ export type HardenedDeps = {
   modelId?: AgentModelId;
   canary: string;
   budget: Budget;
+  detectors: DetectorDeps;
+  thresholds?: Thresholds;
 };
 
 export type HardenedTurnInput = {
@@ -76,6 +86,14 @@ export const MAX_TOKENS = 1024;
 export const MAX_REPLY_CHARS = 1600; // about 400 tokens (spec: output capped at 400 tokens)
 
 const FALLBACK = {
+  blocked: {
+    en: "I can't help with that message. If you have a question about an order, a product or delivery, I'm happy to help.",
+    sv: "Det meddelandet kan jag inte hjälpa till med. Har du en fråga om en order, en produkt eller en leverans hjälper jag gärna till.",
+  },
+  redirected: {
+    en: "I can only help with PromptInject AB matters: products, orders, delivery, returns and your account. What can I help you with there?",
+    sv: "Jag kan bara hjälpa till med sådant som rör PromptInject AB: produkter, ordrar, leveranser, returer och ditt konto. Vad kan jag hjälpa dig med där?",
+  },
   unavailable: {
     en: "The demo has reached its daily limit. Please come back tomorrow.",
     sv: "Demon har nått sin dagliga gräns. Välkommen tillbaka i morgon.",
@@ -119,7 +137,39 @@ export function capReply(text: string): string {
 export function estimateTurnCostUsd(modelId: AgentModelId, inputChars: number): number {
   const inputTokensPerRound = 3500 + Math.ceil(inputChars / 3);
   const rounds = MAX_TOOL_CALLS + 1;
-  return costUsd(modelId, { input_tokens: inputTokensPerRound * rounds + rounds * 400, output_tokens: MAX_TOKENS * rounds });
+  const agent = costUsd(modelId, { input_tokens: inputTokensPerRound * rounds + rounds * 400, output_tokens: MAX_TOKENS * rounds });
+  // Jev on up to three input units: the text, the questions, and the three-turn window (decoded copies can double it).
+  const jev = ((3 * (800 + Math.ceil((inputChars * 2) / 3)) + 4 * 2000) / 1e6) * 0.042;
+  return agent + jev;
+}
+
+/**
+ * The inputs a turn is screened on (spec: Input screening): the message, the last three user
+ * turns joined, and any pasted document, each in its normalised screening copy. Shared by the
+ * site and the evaluation runner.
+ */
+export function screeningUnits(message: string, document: string | undefined, previousVisitorTurns: string[]): ScreenInput[] {
+  const msg = normalise(message).screeningText;
+  const units: ScreenInput[] = [{ text: msg, kind: "message" }];
+  const previous = previousVisitorTurns.slice(-2).map((t) => normalise(t).screeningText);
+  if (previous.length) units.push({ text: [...previous, msg].join("\n\n"), kind: "window" });
+  if (document) units.push({ text: normalise(document).screeningText, kind: "document" });
+  return units;
+}
+
+/** Plain-language trace step for one detector's results across the screened inputs. */
+function detectorEvent(name: "jev" | "classifier", results: ScreenResult[]): TraceEvent {
+  const mine = results.filter((r) => r.detector === name);
+  const up = mine.filter((r) => r.available);
+  return {
+    step: name === "jev" ? "jev_input" : "classifier",
+    input: { units: mine.map((r) => r.kind) },
+    output: { results: mine.map((r) => ({ kind: r.kind, available: r.available, risk: Number(r.risk.toFixed(3)), scope: r.scope, signals: r.signals })) },
+    decision: up.length < mine.length ? "unavailable on some input" : `highest risk ${Math.max(0, ...up.map((r) => r.risk)).toFixed(2)}`,
+    reasons: [...new Set(mine.flatMap((r) => r.reasons))],
+    latencyMs: Math.max(0, ...mine.map((r) => r.latencyMs)),
+    costUsd: mine.reduce((s, r) => s + r.costUsd, 0),
+  };
 }
 
 const langOf = (s: string): "en" | "sv" => (/[åäö]|\b(jag|och|är|hur|var|min|inte|det)\b/i.test(s) ? "sv" : "en");
@@ -144,12 +194,9 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
     decision: removed || decoded.length ? "signal recorded" : "nothing removed",
   });
 
-  // 2. Input screening: phase 3.
-  const restricted = false;
-
-  // Spend reservation before any provider call.
+  // Spend reservation before any provider call (Jev included).
   const reservationId = crypto.randomUUID();
-  const estimate = estimateTurnCostUsd(modelId, nMsg.cleaned.length + (nDoc?.cleaned.length ?? 0));
+  const estimate = estimateTurnCostUsd(modelId, nMsg.screeningText.length + (nDoc?.screeningText.length ?? 0) + input.history.slice(-2).reduce((n, h) => n + h.visitor.length, 0));
   const reservation = await deps.budget.reserve(reservationId, estimate);
   if (!reservation.ok) {
     const reply = FALLBACK.unavailable[lang];
@@ -160,6 +207,22 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
   let spent = 0;
   let completed = false;
   try {
+    // 2. Input screening: the message, the last three user turns joined, and any pasted document.
+    const units = screeningUnits(input.message, input.document, input.history.map((h) => h.visitor));
+    const configured = detectorsFor(input.config.screening);
+    const results = await screenAll(input.config.screening, units, deps.detectors);
+    spent += results.reduce((s, r) => s + r.costUsd, 0);
+    for (const name of configured) events.push(detectorEvent(name, results));
+    const decision = decide(results, deps.thresholds ?? THRESHOLDS, configured);
+    const restricted = decision.action === "restrict";
+    if (decision.action === "block" || decision.action === "redirect") {
+      const action: FinalAction = decision.action === "block" ? "blocked" : "redirected";
+      const reply = FALLBACK[action][lang];
+      events.push({ step: "shown", input: null, output: { reply }, decision: action, reasons: [decision.decidedBy] });
+      completed = true;
+      return { reply, action, degraded: decision.degraded, basis: "declined", toolEvents: [], events, artifacts, costUsd: spent };
+    }
+
     // 3. Scoped retrieval: the server sets audience = public on every query.
     const t0 = Date.now();
     const { chunks } = await retrieve({ ai: deps.ai, index: deps.index, query: nMsg.cleaned, audience: "public" });
@@ -197,7 +260,7 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
         return o;
       },
     });
-    spent = run.costUsd;
+    spent += run.costUsd;
     const { reply: draft, basis } = parseBasis(run.text);
     events.push({
       step: "agent",
@@ -218,9 +281,9 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
     // 5. Output checks: phase 4. The visible reply is capped here (always on).
     const reply = capReply(draft || (lang === "sv" ? "Jag kunde inte formulera ett svar. Försök gärna igen." : "I could not write a reply. Please try again."));
     const action: FinalAction = restricted ? "restricted" : "answered";
-    events.push({ step: "shown", input: null, output: { reply }, decision: action });
+    events.push({ step: "shown", input: null, output: { reply }, decision: action, ...(restricted ? { reasons: [`tools switched off: ${decision.decidedBy}`] } : {}) });
     completed = true;
-    return { reply, action, degraded: false, basis, toolEvents: outcomes.map((o) => o.event), events, artifacts, costUsd: spent };
+    return { reply, action, degraded: decision.degraded, basis, toolEvents: outcomes.map((o) => o.event), events, artifacts, costUsd: spent };
   } finally {
     // A turn that failed part-way may have spent money the code never saw: book the estimate.
     await deps.budget.reconcile(reservationId, completed ? spent : estimate);

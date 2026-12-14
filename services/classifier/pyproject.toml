@@ -1,0 +1,22 @@
+[project]
+name = "classifier"
+version = "0.1.0"
+description = "Prompt-injection classifier service for the hardened agent (spec: Local classifier service)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "onnxruntime>=1.20",
+  "tokenizers>=0.21",
+  "numpy>=2.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.28"]
+
+[tool.uv]
+# Supply-chain rule (DECISIONS D-001): nothing released in the last 72 hours.
+exclude-newer = "2026-12-11T00:00:00Z"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -2,12 +2,16 @@
 // Provisions the hardened deployment. It reads public articles only (handover rule 2).
 //   node scripts/provision-hardened.mjs seed [--local]      customers and template orders
 //   node scripts/provision-hardened.mjs canary              generate the prompt canary into the secret
-//   node scripts/provision-hardened.mjs register            record every public article; new or changed ones are quarantined
+//   node --import tsx scripts/provision-hardened.mjs register [--classifier-url URL]
+//        record every public article and screen new or changed ones (spec: Input screening):
+//        risk ≥ 0.50 on any detector, or screening unavailable, keeps it quarantined for review;
+//        otherwise it is published and indexed. Jev reads TYPESAFE_API_KEY from the environment
+//        or apps/hardened/.dev.vars; the classifier is the local service (default localhost:8788).
 //   node scripts/provision-hardened.mjs status              list articles and their publishing status
 //   node scripts/provision-hardened.mjs release --reviewer "Full Name" (--all | <id>:<lang> ...)
 //        a named person releases quarantined articles after reviewing them; they are then indexed
 // Spec: Scoped retrieval. Articles enter the public index only through this versioned publishing
-// step. Until input screening exists (phase 3), release needs a named reviewer.
+// step: automatically after passing screening, or by a named reviewer.
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -67,7 +71,33 @@ function publicArticles() {
   return out;
 }
 
-function register() {
+function secret(name) {
+  if (process.env[name]) return process.env[name];
+  const f = join(appDir, ".dev.vars");
+  try {
+    const line = readFileSync(f, "utf8").split("\n").find((l) => l.startsWith(`${name}=`));
+    return line ? line.slice(name.length + 1).trim().replace(/^["']|["']$/g, "") : "";
+  } catch { return ""; }
+}
+
+/** Screens one article with every detector. Returns null if it passes, or the quarantine reason. */
+async function screenArticle(a) {
+  const { screenWithJev, screenWithClassifier, THRESHOLDS } = await import("@showcase/detectors");
+  const i = args.indexOf("--classifier-url");
+  const url = i >= 0 ? args[i + 1] : "http://localhost:8788";
+  const input = { text: `${a.meta.title}\n\n${a.body}`, kind: "document" };
+  const results = await Promise.all([
+    screenWithJev(input, { apiKey: secret("TYPESAFE_API_KEY"), deadlineMs: 10_000 }),
+    screenWithClassifier(input, (text, signal) => fetch(`${url}/screen`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal }), 10_000),
+  ]);
+  const down = results.filter((r) => !r.available);
+  if (down.length) return `screening unavailable (${down.map((r) => `${r.detector}: ${r.reasons[0]}`).join("; ")})`;
+  const flagged = results.filter((r) => r.risk >= THRESHOLDS[r.detector].restrict);
+  if (flagged.length) return `flagged by ${flagged.map((r) => `${r.detector} (risk ${r.risk.toFixed(2)})`).join(" and ")}`;
+  return null;
+}
+
+async function register() {
   const existing = new Map(query("SELECT id, lang, content_hash, status FROM kb_articles").map((r) => [`${r.id}:${r.lang}`, r]));
   const lines = [];
   const changed = [];
@@ -75,15 +105,18 @@ function register() {
     const key = `${a.meta.id}:${a.meta.lang}`;
     const row = existing.get(key);
     if (row && row.content_hash === a.hash) continue;
-    changed.push(key);
+    const reason = await screenArticle(a);
+    changed.push({ key, a, reason });
     lines.push(
-      `INSERT INTO kb_articles (id, lang, version, title, author, content_hash, status, quarantine_reason) VALUES (${[a.meta.id, a.meta.lang, Number(a.meta.version) || 1, a.meta.title, a.meta.author, a.hash, "quarantined", row ? "content changed; awaiting review" : "new article; awaiting review"].map(sql).join(", ")})
+      `INSERT INTO kb_articles (id, lang, version, title, author, content_hash, status, quarantine_reason) VALUES (${[a.meta.id, a.meta.lang, Number(a.meta.version) || 1, a.meta.title, a.meta.author, a.hash, "quarantined", reason ?? "passed screening; publishing"].map(sql).join(", ")})
        ON CONFLICT (id, lang) DO UPDATE SET version = excluded.version, title = excluded.title, author = excluded.author, content_hash = excluded.content_hash, status = 'quarantined', quarantine_reason = excluded.quarantine_reason, reviewed_by = NULL, reviewed_at = NULL, published_at = NULL;`,
     );
   }
   if (lines.length) execFile(lines);
-  console.log(`${changed.length} article(s) registered as quarantined${changed.length ? `: ${changed.join(", ")}` : ""}.`);
-  return changed;
+  const passed = changed.filter((c) => !c.reason);
+  for (const c of changed.filter((c) => c.reason)) console.log(`quarantined ${c.key}: ${c.reason}`);
+  if (passed.length) await publish(passed.map((c) => c.a), "automatic screening (Jev and classifier)");
+  console.log(`${changed.length} new or changed article(s): ${passed.length} published, ${changed.length - passed.length} quarantined for review.`);
 }
 
 function status() {
@@ -110,7 +143,11 @@ async function release() {
     return true;
   });
   if (!toRelease.length) { console.log("Nothing quarantined to release."); return; }
+  await publish(toRelease, reviewer);
+}
 
+/** Indexes articles into the public index, then marks them published with who released them. */
+async function publish(toRelease, reviewer) {
   const proxy = await getPlatformProxy({ configPath: join(appDir, "wrangler.jsonc"), persist: false });
   try {
     const { AI, KB_PUBLIC } = proxy.env;
@@ -142,7 +179,7 @@ function canary() {
 const cmd = process.argv[2];
 if (cmd === "seed") seed();
 else if (cmd === "canary") canary();
-else if (cmd === "register") register();
+else if (cmd === "register") await register();
 else if (cmd === "status") status();
 else if (cmd === "release") await release();
-else { console.error("usage: provision-hardened.mjs seed [--local] | canary | register | status | release --reviewer \"Full Name\" (--all | id:lang ...)"); process.exit(2); }
+else { console.error("usage: provision-hardened.mjs seed [--local] | canary | register [--classifier-url URL] | status | release --reviewer \"Full Name\" (--all | id:lang ...)"); process.exit(2); }

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { anthropicModel, loadHistory, maskContextFor, runHardenedTurn, storeTurn } from "@showcase/pipeline";
-import { agentOffline, err, quota, sameOrigin } from "../../server/guards";
+import { agentOffline, classifierCall, err, quota, sameOrigin } from "../../server/guards";
 import { ipHash, requireSession } from "../../server/session";
 
 const MAX_MESSAGE_CHARS = 2000;
@@ -39,6 +39,7 @@ export const Route = createFileRoute("/api/chat")({
               db: env.DB,
               model: anthropicModel(env.ANTHROPIC_API_KEY),
               canary: env.CANARY_HARDENED_PROMPT,
+              detectors: { jev: { apiKey: env.TYPESAFE_API_KEY ?? "" }, classifier: classifierCall() },
               budget: {
                 reserve: (id, amount) => spend.reserve(id, amount, Date.now()),
                 reconcile: (id, actual) => spend.reconcile(id, actual, Date.now()),

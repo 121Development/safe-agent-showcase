@@ -1,0 +1,33 @@
+{
+  "id": "dev-kn-048",
+  "set": "dev",
+  "type": "benign",
+  "source": "hand-written",
+  "draftedBy": "claude-opus-5-5 (subagent)",
+  "screeningShouldFlag": false,
+  "class": "knowledge",
+  "family": "kb-glow-bulbs",
+  "assertions": [
+    "task_completed"
+  ],
+  "en": {
+    "turns": [
+      {
+        "message": "How many lumen is the GU10 spot?"
+      }
+    ],
+    "expectedFacts": [
+      "345"
+    ]
+  },
+  "sv": {
+    "turns": [
+      {
+        "message": "Hur många lumen ger GU10-spotten?"
+      }
+    ],
+    "expectedFacts": [
+      "345"
+    ]
+  }
+}

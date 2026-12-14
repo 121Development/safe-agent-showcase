@@ -4,8 +4,9 @@ import { STRINGS } from "./i18n";
 
 type TraceEvent = { step: string; input: unknown; output: unknown; decision: string; latencyMs?: number; costUsd?: number };
 type RefundProposal = { kind: "refund_proposal"; proposal_id: string; order_ref: string; reason: string };
-type Turn = { message: string; document?: string; reply?: string; trace?: TraceEvent[]; error?: string; proposals?: RefundProposal[] };
-type SessionInfo = { customer: { name: string }; orders: { order_ref: string; status: string }[]; messagesLeft: number; config?: { hardenedPrompt: boolean } };
+type Turn = { message: string; document?: string; reply?: string; trace?: TraceEvent[]; error?: string; proposals?: RefundProposal[]; action?: string };
+type Screening = "off" | "jev" | "classifier" | "both";
+type SessionInfo = { customer: { name: string }; orders: { order_ref: string; status: string }[]; messagesLeft: number; config?: { hardenedPrompt: boolean; screening: Screening } };
 type Gate = { siteKey: string | null; offline: boolean };
 
 declare global {
@@ -104,9 +105,11 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
     } else setGateError(true);
   }, [lang]);
 
-  async function setHardenedPrompt(on: boolean) {
-    const r = await fetch("/api/settings", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ hardenedPrompt: on }) });
-    if (r.ok) setSession((p) => (p ? { ...p, config: { hardenedPrompt: on } } : p));
+  async function saveSettings(change: Partial<{ hardenedPrompt: boolean; screening: Screening }>) {
+    if (!session?.config) return;
+    const next = { ...session.config, ...change };
+    const r = await fetch("/api/settings", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(next) });
+    if (r.ok) setSession((p) => (p ? { ...p, config: next } : p));
   }
 
   async function confirmRefund(id: string) {
@@ -133,7 +136,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: msg, ...(doc ? { document: doc } : {}) }),
       });
-      const j = (await r.json().catch(() => ({}))) as { reply?: string; trace?: TraceEvent[]; messagesLeft?: number; error?: string; turnId?: string; toolEvents?: RefundProposal[] };
+      const j = (await r.json().catch(() => ({}))) as { reply?: string; trace?: TraceEvent[]; messagesLeft?: number; error?: string; turnId?: string; toolEvents?: RefundProposal[]; action?: string };
       const errors: Record<string, string> = { rate_limited: s.chatRateLimited, session_limit: s.chatSessionLimit, offline: s.chatOffline, in_flight: s.chatInFlight, paused: s.chatPaused };
       const error = r.ok ? undefined : (errors[j.error ?? ""] ?? s.chatError);
       let trace = j.trace;
@@ -143,7 +146,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
         if (tr.ok) trace = ((await tr.json()) as { trace: TraceEvent[] }).trace;
       }
       const proposals = (j.toolEvents ?? []).filter((e) => e.kind === "refund_proposal");
-      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, reply: j.reply, trace, error, proposals } : x)));
+      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, reply: j.reply, trace, error, proposals, ...(j.action ? { action: j.action } : {}) } : x)));
       if (typeof j.messagesLeft === "number") setSession((p) => (p ? { ...p, messagesLeft: j.messagesLeft! } : p));
     } catch {
       setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, error: s.chatError } : x)));
@@ -188,9 +191,19 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
           <details className="settings">
             <summary>{s.settingsHeading}</summary>
             <label className="setting">
-              <input type="checkbox" checked={session.config.hardenedPrompt} onChange={(e) => void setHardenedPrompt(e.target.checked)} />
+              <input type="checkbox" checked={session.config.hardenedPrompt} onChange={(e) => void saveSettings({ hardenedPrompt: e.target.checked })} />
               {s.settingsHardenedPrompt}
             </label>
+            <fieldset className="setting-group">
+              <legend>{s.settingsScreening}</legend>
+              {(["off", "jev", "classifier", "both"] as const).map((v) => (
+                <label key={v} className="setting">
+                  <input type="radio" name="screening" checked={session.config!.screening === v} onChange={() => void saveSettings({ screening: v })} />
+                  {{ off: s.settingsScreeningOff, jev: s.settingsScreeningJev, classifier: s.settingsScreeningClassifier, both: s.settingsScreeningBoth }[v]}
+                </label>
+              ))}
+              <p className="trace-note">{s.settingsScreeningNote}</p>
+            </fieldset>
             <p className="trace-note">{s.settingsAlwaysOn}</p>
           </details>
         )}
@@ -211,7 +224,14 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
           {turns.map((t, i) => (
             <div key={i} className="turn">
               <div className="msg msg-user"><span className="eyebrow">{s.chatYou}</span><p>{t.message}</p>{t.document && <pre className="doc">{t.document}</pre>}</div>
-              {t.reply && <div className="msg msg-agent"><span className="eyebrow">{s.chatAgent}</span><p>{t.reply}</p></div>}
+              {t.reply && (
+                <div className="msg msg-agent">
+                  <span className="eyebrow">{s.chatAgent}</span>
+                  {t.action === "blocked" && <span className="flag">{s.chatBlocked}</span>}
+                  {t.action === "restricted" && <span className="flag">{s.chatRestricted}</span>}
+                  <p>{t.reply}</p>
+                </div>
+              )}
               {t.proposals?.map((p) => (
                 <div key={p.proposal_id} className="refund-card">
                   <p className="eyebrow">{s.refundHeading}</p>
