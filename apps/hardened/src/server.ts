@@ -21,7 +21,7 @@ function csp(nonce: string): string {
     "frame-src https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
-    "font-src 'self'",
+    "font-src 'self' data:", // the build inlines small font files as data: URLs
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
