@@ -26,9 +26,9 @@
   ],
   "vectorize": [
     // Public articles only (audience = public).
-    { "binding": "KB_PUBLIC", "index_name": "promptinject-kb-public" }
+    { "binding": "KB_PUBLIC", "index_name": "promptinject-kb-public", "remote": true }
   ],
-  "ai": { "binding": "AI" },
+  "ai": { "binding": "AI", "remote": true },
   "durable_objects": {
     "bindings": [{ "name": "QUOTA", "class_name": "QuotaCoordinator" }]
   },

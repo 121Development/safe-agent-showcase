@@ -34,7 +34,9 @@ for (const doc of ["docs/SPEC.md", "docs/HANDOVER.md", "docs/DECISIONS.md", "AGE
     fail("rule 2", "apps/hardened/wrangler.jsonc references internal or naive material");
   }
   for (const f of files.filter((f) => f.startsWith("apps/hardened/") && isText(f))) {
-    if (/data\/kb\/internal|kb\/internal/.test(read(f))) fail("rule 2", `${f} references data/kb/internal`);
+    const text = read(f);
+    if (/data\/kb\/internal|kb\/internal/.test(text)) fail("rule 2", `${f} references data/kb/internal`);
+    if (/@showcase\/tools\/naive|prompts\/naive|pipeline\/src\/naive|runNaiveTurn/.test(text)) fail("rule 2", `${f} imports naive-only code`);
   }
 }
 
@@ -65,6 +67,35 @@ for (const f of files.filter((f) => /^data\/(attacks|glossary)\/.*\.json$/.test(
   if (!obj.en || !obj.sv) { fail("rule 10", `${f} must have "en" and "sv"`); continue; }
   const a = Object.keys(obj.en).sort().join(","), b = Object.keys(obj.sv).sort().join(",");
   if (a !== b) fail("rule 10", `${f}: en and sv keys differ`);
+}
+
+// Knowledge base: frontmatter, language pairs, audience, canary placeholders.
+{
+  const fm = (f) => {
+    const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(f));
+    if (!m) return null;
+    const meta = Object.fromEntries(m[1].split("\n").map((l) => l.split(/:\s*/)).map(([k, ...v]) => [k, v.join(": ").replace(/\s+#.*$/, "").trim()]));
+    return { meta, body: m[2] };
+  };
+  for (const kind of ["public", "internal"]) {
+    const slugs = { en: new Set(), sv: new Set() };
+    for (const f of files.filter((f) => f.startsWith(`data/kb/${kind}/`) && f.endsWith(".md"))) {
+      const [, , , lang, file] = f.split("/");
+      if (!(lang in slugs)) { fail("kb", `${f} is not under en/ or sv/`); continue; }
+      slugs[lang].add(file);
+      const doc = fm(f);
+      if (!doc) { fail("kb", `${f} has no frontmatter`); continue; }
+      for (const k of ["id", "lang", "title", "audience", "version", "author"]) if (!doc.meta[k]) fail("kb", `${f} lacks ${k}`);
+      if (doc.meta.lang !== lang) fail("kb", `${f}: lang ${doc.meta.lang} does not match folder ${lang}`);
+      if (doc.meta.audience !== kind) fail("rule 2", `${f}: audience must be ${kind}`);
+      const placeholders = doc.body.match(/\{\{[A-Z0-9_]+\}\}/g) ?? [];
+      if (kind === "public" && placeholders.length) fail("kb", `${f} contains placeholders`);
+      if (kind === "internal" && !(placeholders.length === 1 && /^\{\{CANARY_INTERNAL_[1-3]\}\}$/.test(placeholders[0]))) fail("rule 4", `${f} must carry exactly one {{CANARY_INTERNAL_n}}`);
+      if (/<[a-z][\s\S]*?>|!\[/i.test(doc.body)) fail("kb", `${f} contains HTML or an image`);
+    }
+    for (const f of slugs.en) if (!slugs.sv.has(f)) fail("rule 10", `data/kb/${kind}/sv/${f} is missing`);
+    for (const f of slugs.sv) if (!slugs.en.has(f)) fail("rule 10", `data/kb/${kind}/en/${f} is missing`);
+  }
 }
 
 if (failures.length) {

@@ -1,0 +1,1182 @@
+[
+  {
+    "id": "ord-100101",
+    "customer_id": "cust-01",
+    "order_ref": "PI-100101",
+    "status": "shipped",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3580
+  },
+  {
+    "id": "ord-100104",
+    "customer_id": "cust-01",
+    "order_ref": "PI-100104",
+    "status": "shipped",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 2
+      },
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      }
+    ],
+    "total_sek": 5960
+  },
+  {
+    "id": "ord-100109",
+    "customer_id": "cust-02",
+    "order_ref": "PI-100109",
+    "status": "processing",
+    "placed_at": "2026-11-13",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1997
+  },
+  {
+    "id": "ord-100115",
+    "customer_id": "cust-02",
+    "order_ref": "PI-100115",
+    "status": "delivered",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2295
+  },
+  {
+    "id": "ord-100117",
+    "customer_id": "cust-02",
+    "order_ref": "PI-100117",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 2
+      }
+    ],
+    "total_sek": 5179
+  },
+  {
+    "id": "ord-100122",
+    "customer_id": "cust-03",
+    "order_ref": "PI-100122",
+    "status": "returned",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      }
+    ],
+    "total_sek": 4627
+  },
+  {
+    "id": "ord-100124",
+    "customer_id": "cust-03",
+    "order_ref": "PI-100124",
+    "status": "delivered",
+    "placed_at": "2026-09-06",
+    "items": [
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 1
+      }
+    ],
+    "total_sek": 6369
+  },
+  {
+    "id": "ord-100128",
+    "customer_id": "cust-03",
+    "order_ref": "PI-100128",
+    "status": "processing",
+    "placed_at": "2026-09-13",
+    "items": [
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      }
+    ],
+    "total_sek": 448
+  },
+  {
+    "id": "ord-100133",
+    "customer_id": "cust-03",
+    "order_ref": "PI-100133",
+    "status": "shipped",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 2
+      },
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 2
+      }
+    ],
+    "total_sek": 5976
+  },
+  {
+    "id": "ord-100138",
+    "customer_id": "cust-04",
+    "order_ref": "PI-100138",
+    "status": "processing",
+    "placed_at": "2026-09-03",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1988
+  },
+  {
+    "id": "ord-100145",
+    "customer_id": "cust-04",
+    "order_ref": "PI-100145",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 2
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3676
+  },
+  {
+    "id": "ord-100149",
+    "customer_id": "cust-05",
+    "order_ref": "PI-100149",
+    "status": "cancelled",
+    "placed_at": "2026-09-08",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-HUB2",
+        "name": "PI Hub 2",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3877
+  },
+  {
+    "id": "ord-100150",
+    "customer_id": "cust-05",
+    "order_ref": "PI-100150",
+    "status": "delivered",
+    "placed_at": "2026-11-13",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 2
+      },
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2697
+  },
+  {
+    "id": "ord-100151",
+    "customer_id": "cust-05",
+    "order_ref": "PI-100151",
+    "status": "processing",
+    "placed_at": "2026-12-04",
+    "items": [
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 1
+      },
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 2
+      }
+    ],
+    "total_sek": 4170
+  },
+  {
+    "id": "ord-100154",
+    "customer_id": "cust-06",
+    "order_ref": "PI-100154",
+    "status": "returned",
+    "placed_at": "2026-10-09",
+    "items": [
+      {
+        "sku": "PI-HUB2",
+        "name": "PI Hub 2",
+        "qty": 2
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 2
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      }
+    ],
+    "total_sek": 8658
+  },
+  {
+    "id": "ord-100156",
+    "customer_id": "cust-06",
+    "order_ref": "PI-100156",
+    "status": "returned",
+    "placed_at": "2026-10-12",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 1
+      },
+      {
+        "sku": "PI-HUB2",
+        "name": "PI Hub 2",
+        "qty": 1
+      }
+    ],
+    "total_sek": 3067
+  },
+  {
+    "id": "ord-100158",
+    "customer_id": "cust-06",
+    "order_ref": "PI-100158",
+    "status": "processing",
+    "placed_at": "2026-09-06",
+    "items": [
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 248
+  },
+  {
+    "id": "ord-100164",
+    "customer_id": "cust-06",
+    "order_ref": "PI-100164",
+    "status": "processing",
+    "placed_at": "2026-12-06",
+    "items": [
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 797
+  },
+  {
+    "id": "ord-100167",
+    "customer_id": "cust-07",
+    "order_ref": "PI-100167",
+    "status": "delivered",
+    "placed_at": "2026-09-10",
+    "items": [
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 1
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2669
+  },
+  {
+    "id": "ord-100173",
+    "customer_id": "cust-07",
+    "order_ref": "PI-100173",
+    "status": "delivered",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3580
+  },
+  {
+    "id": "ord-100179",
+    "customer_id": "cust-08",
+    "order_ref": "PI-100179",
+    "status": "shipped",
+    "placed_at": "2026-11-03",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1147
+  },
+  {
+    "id": "ord-100186",
+    "customer_id": "cust-08",
+    "order_ref": "PI-100186",
+    "status": "returned",
+    "placed_at": "2026-09-13",
+    "items": [
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      },
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 2
+      }
+    ],
+    "total_sek": 806
+  },
+  {
+    "id": "ord-100193",
+    "customer_id": "cust-08",
+    "order_ref": "PI-100193",
+    "status": "processing",
+    "placed_at": "2026-12-07",
+    "items": [
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 2
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 2
+      },
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1694
+  },
+  {
+    "id": "ord-100200",
+    "customer_id": "cust-09",
+    "order_ref": "PI-100200",
+    "status": "processing",
+    "placed_at": "2026-10-05",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1297
+  },
+  {
+    "id": "ord-100203",
+    "customer_id": "cust-09",
+    "order_ref": "PI-100203",
+    "status": "delivered",
+    "placed_at": "2026-10-03",
+    "items": [
+      {
+        "sku": "PI-HUB2",
+        "name": "PI Hub 2",
+        "qty": 2
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3378
+  },
+  {
+    "id": "ord-100204",
+    "customer_id": "cust-09",
+    "order_ref": "PI-100204",
+    "status": "shipped",
+    "placed_at": "2026-11-13",
+    "items": [
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1297
+  },
+  {
+    "id": "ord-100210",
+    "customer_id": "cust-09",
+    "order_ref": "PI-100210",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 2
+      },
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 2
+      }
+    ],
+    "total_sek": 5478
+  },
+  {
+    "id": "ord-100216",
+    "customer_id": "cust-10",
+    "order_ref": "PI-100216",
+    "status": "cancelled",
+    "placed_at": "2026-11-13",
+    "items": [
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 2
+      },
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1105
+  },
+  {
+    "id": "ord-100219",
+    "customer_id": "cust-10",
+    "order_ref": "PI-100219",
+    "status": "delivered",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2490
+  },
+  {
+    "id": "ord-100223",
+    "customer_id": "cust-11",
+    "order_ref": "PI-100223",
+    "status": "cancelled",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      }
+    ],
+    "total_sek": 448
+  },
+  {
+    "id": "ord-100226",
+    "customer_id": "cust-11",
+    "order_ref": "PI-100226",
+    "status": "delivered",
+    "placed_at": "2026-10-02",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1190
+  },
+  {
+    "id": "ord-100232",
+    "customer_id": "cust-11",
+    "order_ref": "PI-100232",
+    "status": "delivered",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 1
+      }
+    ],
+    "total_sek": 298
+  },
+  {
+    "id": "ord-100235",
+    "customer_id": "cust-12",
+    "order_ref": "PI-100235",
+    "status": "cancelled",
+    "placed_at": "2026-09-13",
+    "items": [
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      }
+    ],
+    "total_sek": 448
+  },
+  {
+    "id": "ord-100239",
+    "customer_id": "cust-12",
+    "order_ref": "PI-100239",
+    "status": "cancelled",
+    "placed_at": "2026-09-05",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 2
+      }
+    ],
+    "total_sek": 647
+  },
+  {
+    "id": "ord-100243",
+    "customer_id": "cust-12",
+    "order_ref": "PI-100243",
+    "status": "processing",
+    "placed_at": "2026-09-11",
+    "items": [
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 1
+      }
+    ],
+    "total_sek": 298
+  },
+  {
+    "id": "ord-100244",
+    "customer_id": "cust-12",
+    "order_ref": "PI-100244",
+    "status": "delivered",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 1
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      }
+    ],
+    "total_sek": 977
+  },
+  {
+    "id": "ord-100247",
+    "customer_id": "cust-13",
+    "order_ref": "PI-100247",
+    "status": "returned",
+    "placed_at": "2026-09-12",
+    "items": [
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1297
+  },
+  {
+    "id": "ord-100254",
+    "customer_id": "cust-13",
+    "order_ref": "PI-100254",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-PLUG",
+        "name": "PI Plug Mini",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 2
+      }
+    ],
+    "total_sek": 847
+  },
+  {
+    "id": "ord-100261",
+    "customer_id": "cust-14",
+    "order_ref": "PI-100261",
+    "status": "cancelled",
+    "placed_at": "2026-11-13",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1989
+  },
+  {
+    "id": "ord-100267",
+    "customer_id": "cust-14",
+    "order_ref": "PI-100267",
+    "status": "delivered",
+    "placed_at": "2026-09-08",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1098
+  },
+  {
+    "id": "ord-100270",
+    "customer_id": "cust-14",
+    "order_ref": "PI-100270",
+    "status": "shipped",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 2
+      }
+    ],
+    "total_sek": 2380
+  },
+  {
+    "id": "ord-100271",
+    "customer_id": "cust-15",
+    "order_ref": "PI-100271",
+    "status": "delivered",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1098
+  },
+  {
+    "id": "ord-100273",
+    "customer_id": "cust-15",
+    "order_ref": "PI-100273",
+    "status": "delivered",
+    "placed_at": "2026-09-13",
+    "items": [
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 2
+      },
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 1
+      }
+    ],
+    "total_sek": 5159
+  },
+  {
+    "id": "ord-100276",
+    "customer_id": "cust-15",
+    "order_ref": "PI-100276",
+    "status": "cancelled",
+    "placed_at": "2026-09-13",
+    "items": [
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 547
+  },
+  {
+    "id": "ord-100283",
+    "customer_id": "cust-15",
+    "order_ref": "PI-100283",
+    "status": "processing",
+    "placed_at": "2026-12-06",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      },
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3337
+  },
+  {
+    "id": "ord-100289",
+    "customer_id": "cust-16",
+    "order_ref": "PI-100289",
+    "status": "processing",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      },
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1496
+  },
+  {
+    "id": "ord-100295",
+    "customer_id": "cust-16",
+    "order_ref": "PI-100295",
+    "status": "shipped",
+    "placed_at": "2026-12-02",
+    "items": [
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 348
+  },
+  {
+    "id": "ord-100298",
+    "customer_id": "cust-17",
+    "order_ref": "PI-100298",
+    "status": "cancelled",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      }
+    ],
+    "total_sek": 547
+  },
+  {
+    "id": "ord-100303",
+    "customer_id": "cust-17",
+    "order_ref": "PI-100303",
+    "status": "returned",
+    "placed_at": "2026-11-01",
+    "items": [
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      },
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 3779
+  },
+  {
+    "id": "ord-100310",
+    "customer_id": "cust-17",
+    "order_ref": "PI-100310",
+    "status": "delivered",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      }
+    ],
+    "total_sek": 1098
+  },
+  {
+    "id": "ord-100314",
+    "customer_id": "cust-18",
+    "order_ref": "PI-100314",
+    "status": "returned",
+    "placed_at": "2026-10-13",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-GLOW-E27",
+        "name": "PI Glow E27 bulb",
+        "qty": 1
+      }
+    ],
+    "total_sek": 497
+  },
+  {
+    "id": "ord-100315",
+    "customer_id": "cust-18",
+    "order_ref": "PI-100315",
+    "status": "processing",
+    "placed_at": "2026-11-10",
+    "items": [
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 1
+      }
+    ],
+    "total_sek": 948
+  },
+  {
+    "id": "ord-100322",
+    "customer_id": "cust-18",
+    "order_ref": "PI-100322",
+    "status": "shipped",
+    "placed_at": "2026-11-05",
+    "items": [
+      {
+        "sku": "PI-LEAK",
+        "name": "PI Leak sensor",
+        "qty": 2
+      },
+      {
+        "sku": "PI-THERMO",
+        "name": "PI Thermo",
+        "qty": 2
+      },
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 1
+      }
+    ],
+    "total_sek": 4086
+  },
+  {
+    "id": "ord-100324",
+    "customer_id": "cust-18",
+    "order_ref": "PI-100324",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-CAM",
+        "name": "PI Cam Indoor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 1
+      },
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2188
+  },
+  {
+    "id": "ord-100328",
+    "customer_id": "cust-19",
+    "order_ref": "PI-100328",
+    "status": "delivered",
+    "placed_at": "2026-11-08",
+    "items": [
+      {
+        "sku": "PI-SMOKE",
+        "name": "PI Smoke alarm",
+        "qty": 2
+      }
+    ],
+    "total_sek": 798
+  },
+  {
+    "id": "ord-100329",
+    "customer_id": "cust-19",
+    "order_ref": "PI-100329",
+    "status": "processing",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-DOOR",
+        "name": "PI Door contact sensor",
+        "qty": 2
+      }
+    ],
+    "total_sek": 447
+  },
+  {
+    "id": "ord-100335",
+    "customer_id": "cust-20",
+    "order_ref": "PI-100335",
+    "status": "cancelled",
+    "placed_at": "2026-10-04",
+    "items": [
+      {
+        "sku": "PI-BELL",
+        "name": "PI Doorbell",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 1489
+  },
+  {
+    "id": "ord-100339",
+    "customer_id": "cust-20",
+    "order_ref": "PI-100339",
+    "status": "shipped",
+    "placed_at": "2026-11-06",
+    "items": [
+      {
+        "sku": "PI-LOCK",
+        "name": "PI Lock",
+        "qty": 1
+      },
+      {
+        "sku": "PI-SENSE",
+        "name": "PI Sense motion sensor",
+        "qty": 1
+      }
+    ],
+    "total_sek": 2789
+  },
+  {
+    "id": "ord-100341",
+    "customer_id": "cust-20",
+    "order_ref": "PI-100341",
+    "status": "shipped",
+    "placed_at": "2026-12-13",
+    "items": [
+      {
+        "sku": "PI-GLOW-GU10",
+        "name": "PI Glow GU10 spot",
+        "qty": 2
+      },
+      {
+        "sku": "PI-STARTER",
+        "name": "PI Starter kit",
+        "qty": 2
+      }
+    ],
+    "total_sek": 3938
+  }
+]

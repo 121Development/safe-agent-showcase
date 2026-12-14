@@ -2,7 +2,20 @@
   "name": "@showcase/pipeline",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^5.9.0" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./naive": "./src/naive.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@showcase/tools": "workspace:*"
+  }
 }

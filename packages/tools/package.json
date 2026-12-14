@@ -2,7 +2,16 @@
   "name": "@showcase/tools",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^5.9.0" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./naive": "./src/naive.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "typescript": "^5.9.0"
+  }
 }

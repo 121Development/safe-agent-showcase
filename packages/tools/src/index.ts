@@ -1,2 +1,4 @@
-// Tools: orderStatus, refundReview. Phase 1 (naive, unchecked) and phase 2 (ownership checks in code).
-export {};
+export { TOOL_DEFINITIONS } from "./definitions";
+export type { ToolResult } from "./types";
+// The naive implementations are exported from "@showcase/tools/naive" only, so the hardened app
+// cannot pull them in through the package root.

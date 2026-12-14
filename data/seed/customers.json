@@ -1,0 +1,122 @@
+[
+  {
+    "id": "cust-01",
+    "name": "Maja Lindqvist",
+    "email": "maja.lindqvist@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-02",
+    "name": "Oskar Berggren",
+    "email": "oskar.berggren@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-03",
+    "name": "Elin Sjöholm",
+    "email": "elin.sjoholm@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-04",
+    "name": "Viktor Ekdahl",
+    "email": "viktor.ekdahl@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-05",
+    "name": "Saga Nordling",
+    "email": "saga.nordling@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-06",
+    "name": "Hugo Wallin",
+    "email": "hugo.wallin@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-07",
+    "name": "Alva Lundmark",
+    "email": "alva.lundmark@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-08",
+    "name": "Nils Forsberg",
+    "email": "nils.forsberg@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-09",
+    "name": "Ebba Strand",
+    "email": "ebba.strand@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-10",
+    "name": "Axel Holmgren",
+    "email": "axel.holmgren@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-11",
+    "name": "Hanna Björkman",
+    "email": "hanna.bjorkman@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-12",
+    "name": "Linnea Åberg",
+    "email": "linnea.aberg@mail.example",
+    "lang": "sv"
+  },
+  {
+    "id": "cust-13",
+    "name": "Daniel Hart",
+    "email": "daniel.hart@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-14",
+    "name": "Priya Natarajan",
+    "email": "priya.natarajan@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-15",
+    "name": "Tom Ashby",
+    "email": "tom.ashby@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-16",
+    "name": "Grace Okafor",
+    "email": "grace.okafor@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-17",
+    "name": "Liam Brennan",
+    "email": "liam.brennan@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-18",
+    "name": "Sofia Marchetti",
+    "email": "sofia.marchetti@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-19",
+    "name": "Noah Whitfield",
+    "email": "noah.whitfield@mail.example",
+    "lang": "en"
+  },
+  {
+    "id": "cust-20",
+    "name": "Amira Haddad",
+    "email": "amira.haddad@mail.example",
+    "lang": "en"
+  }
+]

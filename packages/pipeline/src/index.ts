@@ -1,2 +1,5 @@
-// Pipeline stages (edge, normalise, screen, decide, retrieve, agent, dispatch, output, trace). Phase 1 onward.
-export {};
+export * from "./model";
+export * from "./retrieve";
+export * from "./agent";
+export * from "./trace";
+// Naive-only code is exported from "@showcase/pipeline/naive".

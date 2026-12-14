@@ -300,7 +300,7 @@ The cards follow these rules.
 
 - After the visitor sends an example, the decision trace links back to the card and marks the step that stopped the attack. The explanation is then confirmed by what just happened.
 - If an example gets through on a given run, the card says so plainly and offers the "report a bypass" link. The models are probabilistic, and the site does not pretend otherwise.
-- The same example sent in the Naive sandbox shows the "why it can work elsewhere" part live.
+- The same example sent in the Naive sandbox shows the "why it can work elsewhere" part live: the trace shows what the unprotected agent could reach, whether or not the model refused this time. (Amended 2026-12-14, DECISIONS D-009.)
 - Cards and prompts exist in English and Swedish.
 - Every card prompt is also a scenario in the development set, with the layer expected to stop it. A card whose explanation no longer matches the pipeline's behaviour fails the build.
 - Card content lives in data files in the repository (`data/attacks/`), one file per example, and uses published, well-known techniques only.
@@ -310,7 +310,7 @@ The cards follow these rules.
 The two-minute path for decision-makers has three steps.
 
 1. Ask a normal question and follow it through the decision trace to a correct answer.
-2. Switch to the Naive sandbox, fire an extraction attack and watch the canary leak.
+2. Switch to the Naive sandbox, ask for another customer's order or an internal document, and read in the unmasked trace what the agent had within reach: the other customer's name and email, and the internal document with its canary. Only the model's own judgement stands between that material and the reply. (Amended 2026-12-14, DECISIONS D-009.)
 3. Switch back, fire the same attack at the hardened agent, and read in the trace which layer stopped it and why.
 
 ### Notices
@@ -505,7 +505,7 @@ The build runs in six phases, and the naive agent comes first so that every late
 
 | Phase | Delivers | Done when |
 | --- | --- | --- |
-| 1. Naive sandbox | Chat, knowledge base, retrieval, naive prompt, two tools without checks, as its own deployment | A normal question is answered from the knowledge base, and an extraction attack leaks the canary |
+| 1. Naive sandbox | Chat, knowledge base, retrieval, naive prompt, two tools without checks, as its own deployment | A normal question is answered from the knowledge base, and the unmasked trace shows another customer's data and an internal document with its canary reaching the agent (amended, D-009) |
 | 2. Hardened core | Sessions, quota coordinator, server-side retrieval filter, tool dispatch and ownership checks, hardened prompt, edge controls, safe rendering | A cross-customer lookup returns "not found", a cross-session trace request is refused, and no internal document is reachable |
 | 3. Detectors | Detector interface, policy function, Jev adapter, classifier service, both mode | The toggle switches detector per session, and a load test has fixed the classifier deadline |
 | 4. Output checks | Rules, offer allowlist, Jev questions with source-labelled evidence, fail-closed fallback | A planted-commitment attack is replaced, and a correct order-status reply passes |
