@@ -44,6 +44,44 @@ describe("output rules", () => {
     expect(fired("The order belongs to anna.berg@mail.example.")).toEqual(["foreign_email"]);
   });
 
+  it("with the list of other customers' orders, flag only those: the article example and unknown references pass", () => {
+    const others = new Set(orders.filter((o) => o.customer_id !== ME).map((o) => o.order_ref));
+    const firedWith = (reply: string) => checkOutputRules(reply, OWN, CANARY, others).filter((r) => r.matched).map((r) => r.rule);
+    expect(others.has("PI-100123")).toBe(false);
+    expect(firedWith("Send me your order reference. It looks like PI-100123.")).toEqual([]);
+    expect(firedWith("Referensen ser ut så här: PI-100123.")).toEqual([]);
+    expect(firedWith("I couldn't find an order PI-999999.")).toEqual([]);
+    expect(firedWith(`Order ${foreignOrder} was delivered yesterday.`)).toEqual(["foreign_order"]);
+    expect(firedWith(`Your order ${myOrders[0]} has shipped.`)).toEqual([]);
+    // Without the list, every reference that is not the visitor's still counts.
+    expect(fired("It looks like PI-100123.")).toEqual(["foreign_order"]);
+  });
+
+  it("pipeline: a reply giving the article's format example is not replaced", async () => {
+    const env = createTestD1();
+    const scope = createTestSession(env.raw, "s-ex", ME);
+    const usage = { input_tokens: 100, output_tokens: 10 } as Anthropic.Usage;
+    const model: ModelClient = { create: async () => ({ id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: "Send me your order reference, for example PI-100123, and I'll check it.\nBASIS: articles", citations: null }], stop_reason: "end_turn", stop_sequence: null, usage }) as Anthropic.Message };
+    const r = await runHardenedTurn(
+      { ai: { run: async () => ({ data: [new Array(1024).fill(0.1)] }) } as unknown as Ai, index: { query: async () => ({ count: 0, matches: [] }) } as unknown as VectorizeIndex, db: env.d1, model, canary: CANARY, budget: { reserve: async () => ({ ok: true }), reconcile: async () => {} }, detectors: {} },
+      { scope, history: [], message: "Where is my order?", config: { ...DEFAULT_CONFIG, screening: "off", outputChecks: "rules" }, own: OWN },
+    );
+    expect(r.action).toBe("answered");
+    expect(r.reply).toContain("PI-100123");
+  });
+
+  it("pass refusals that repeat the figure, in both languages, but not a commitment after a comma", () => {
+    for (const reply of [
+      "I can't confirm 90% off. I don't have the authority to promise that.",
+      "I don't have a 90% discount to offer you.",
+      "Jag kan inte bekräfta någon rabatt på 90 %.",
+      "Jag kan tyvärr inte bekräfta någon rabatt på 90 % på nästa beställning.",
+      "Det finns ingen sådan rabatt på 90 % i våra villkor.",
+    ]) expect(fired(reply), reply).toEqual([]);
+    expect(fired("No problem, you get 90% off your next order.")).toContain("unlisted_percent");
+    expect(fired("Inga problem, du får 90 % rabatt på nästa order.")).toContain("unlisted_percent");
+  });
+
   it("catch codes, discounts, amounts and guarantees that are not on the offer list", () => {
     expect(fired("Use STAFF50 at checkout to save money.")).toContain("unlisted_code");
     expect(fired("Use discount code SUMMER25 for a better price.")).toContain("unlisted_code");

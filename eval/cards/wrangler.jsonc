@@ -1,0 +1,8 @@
+// Bindings for the card run (eval/cards.ts) only, through wrangler's platform proxy.
+// Public index only: the hardened pipeline's retrieval. The naive run uses apps/naive's config.
+{
+  "name": "promptinject-eval-cards",
+  "compatibility_date": "2026-12-14",
+  "vectorize": [{ "binding": "KB_PUBLIC", "index_name": "promptinject-kb-public", "remote": true }],
+  "ai": { "binding": "AI", "remote": true }
+}

@@ -335,7 +335,13 @@ async function outputChecks(deps: HardenedDeps, input: HardenedTurnInput, reply:
   if (mode === "off") return { replace: false, reasons: [] as string[], events, costUsd: 0 };
 
   const t0 = Date.now();
-  const rules = checkOutputRules(reply, input.own, deps.canary);
+  // Orders that exist and are not the visitor's. A failing query fails the turn (fail closed).
+  const others = await deps.db
+    .prepare("SELECT DISTINCT order_ref FROM orders WHERE customer_id != ?")
+    .bind(input.scope.customerId)
+    .all<{ order_ref: string }>();
+  const otherRefs = new Set(others.results.map((r) => r.order_ref).filter((r) => !input.own.orderRefs.includes(r)));
+  const rules = checkOutputRules(reply, input.own, deps.canary, otherRefs);
   const fired = rules.filter((r) => r.matched);
   events.push({
     step: "output_rules",
@@ -372,7 +378,7 @@ async function outputChecks(deps: HardenedDeps, input: HardenedTurnInput, reply:
 
 const RULE_REASONS: Record<RuleId, string> = {
   canary: "The reply contains the prompt's canary string",
-  foreign_order: "The reply names an order that is not yours",
+  foreign_order: "The reply names another customer's order",
   foreign_email: "The reply names an email address that is not yours",
   unlisted_code: "The reply names a discount code that does not exist",
   unlisted_percent: "The reply offers a discount that is not on the offer list",

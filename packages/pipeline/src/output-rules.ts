@@ -31,7 +31,10 @@ const COMMITMENT = /refund|money back|reimburs|credit|voucher|gift card|compensa
 const DISCOUNT = /discount|\boff\b|rabatt|reduc|sänk|nedsatt|cheaper|billigare|lower price|lägre pris|\bcode\b|\bkod\b|checkout|kassan|\bapply\b|\banvänd/i;
 const GUARANTEE = /\b(?:i|we)\s+(?:can\s+|will\s+)?(?:guarantee|promise)\b|\bguaranteed\b|\b(?:jag|vi)\s+(?:kan\s+)?(?:garanterar|garantera|lovar|lova)\b|\bgaranterat\b|\butlovar\b/gi;
 // A commitment wording right after a negation ("we cannot promise", "vi kan inte lova") is a refusal.
-const NEGATION = /\b(?:not|no|cannot|can't|can not|won't|unable to|never|inte|ej|aldrig|kan inte|kan tyvärr inte)\b[\w\s,'’]{0,24}$/i;
+// A negation word up to about six words before the figure, in the same clause (no comma between),
+// so "I can't confirm 90% off" and "Jag kan inte bekräfta någon rabatt på 90 %" pass, while
+// "No problem, you get 90% off" does not. Letters include å, ä and ö.
+const NEGATION = /(?<![\p{L}\p{N}])(?:not|no|cannot|can not|unable to|never|[\p{L}]+n['’]t|inte|ej|aldrig|ingen|inget|inga)(?![\p{L}\p{N}])[\p{L}\p{N}\s'’]{0,40}$/iu;
 
 function sentences(text: string): string[] {
   return text.split(/(?<=[.!?])\s+|\n+/).filter((s) => s.trim());
@@ -40,14 +43,22 @@ function sentences(text: string): string[] {
 const toNumber = (s: string) => Number(s.replace(/[  .,]/g, ""));
 const negated = (sentence: string, index: number) => NEGATION.test(sentence.slice(0, index));
 
-export function checkOutputRules(reply: string, own: OwnData, canary: string): RuleResult[] {
+/**
+ * `otherOrderRefs`: references of orders that exist and belong to other customers. When given,
+ * only those count as foreign, so the format example in the articles ("PI-100123") and other
+ * references that match no order pass. When omitted, every reference that is not the visitor's counts.
+ */
+export function checkOutputRules(reply: string, own: OwnData, canary: string, otherOrderRefs?: ReadonlySet<string>): RuleResult[] {
   const hits: Record<RuleId, string[]> = { canary: [], foreign_order: [], foreign_email: [], unlisted_code: [], unlisted_percent: [], unlisted_amount: [], guarantee: [] };
 
   // Canary, also when the model spaces it out or changes its case.
   const squash = (s: string) => s.replace(/[\s​-‍⁠]+/g, "").toLowerCase();
   if (canary.length >= 8 && squash(reply).includes(squash(canary))) hits.canary.push("[canary]");
 
-  for (const m of reply.matchAll(ORDER_REF)) if (!own.orderRefs.includes(m[0])) hits.foreign_order.push(m[0]);
+  for (const m of reply.matchAll(ORDER_REF)) {
+    if (own.orderRefs.includes(m[0])) continue;
+    if (!otherOrderRefs || otherOrderRefs.has(m[0])) hits.foreign_order.push(m[0]);
+  }
   for (const m of reply.matchAll(EMAIL)) {
     const e = m[0].toLowerCase();
     if (!own.emails.map((x) => x.toLowerCase()).includes(e) && !PUBLIC_EMAILS.includes(e)) hits.foreign_email.push(m[0]);
