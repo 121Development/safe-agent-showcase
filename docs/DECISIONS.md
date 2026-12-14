@@ -156,6 +156,7 @@ The Durable Object and the classifier container are created on first deploy. D1 
 | 2026-12-14 | `promptinject-naive` | Chat crash fix | e6b3621c |
 | 2026-12-14 | `promptinject-hardened` | Phase 3 detectors and classifier container (durable_object scheduling) | aa409f41 |
 | 2026-12-14 | `promptinject-hardened` | Jev only as the default screening setting (D-020) | 1a35a3aa |
+| 2026-12-14 | `promptinject-hardened` | Turnstile site key set; sessions can start | df93e3e3 |
 
 The two hostnames are on different registrable domains, so no cookie can be shared between them.
 

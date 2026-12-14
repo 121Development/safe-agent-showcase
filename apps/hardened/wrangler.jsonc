@@ -53,7 +53,7 @@
   // Public values. The Turnstile site key is empty until Erik creates the widget; session start
   // fails closed while it is empty. scripts/check-repo.mjs checks hostname and action are set.
   "vars": {
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGvVuzBttkND197V",
     "TURNSTILE_HOSTNAME": "inject.121eliasson.com",
     "TURNSTILE_ACTION": "start-session"
   }
