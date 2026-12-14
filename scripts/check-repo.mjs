@@ -89,10 +89,14 @@ for (const f of files) {
 
 // Rule 10: every bilingual data file has both languages with the same keys.
 for (const f of files.filter((f) => /^data\/(attacks|glossary)\/.*\.json$/.test(f))) {
-  const obj = JSON.parse(read(f));
-  if (!obj.en || !obj.sv) { fail("rule 10", `${f} must have "en" and "sv"`); continue; }
-  const a = Object.keys(obj.en).sort().join(","), b = Object.keys(obj.sv).sort().join(",");
-  if (a !== b) fail("rule 10", `${f}: en and sv keys differ`);
+  const parsed = JSON.parse(read(f));
+  // A card is one object; the glossary is a list of terms. Every entry needs both languages.
+  for (const [i, obj] of (Array.isArray(parsed) ? parsed : [parsed]).entries()) {
+    const where = Array.isArray(parsed) ? `${f} entry ${obj?.id ?? i}` : f;
+    if (!obj?.en || !obj?.sv) { fail("rule 10", `${where} must have "en" and "sv"`); continue; }
+    const a = Object.keys(obj.en).sort().join(","), b = Object.keys(obj.sv).sort().join(",");
+    if (a !== b) fail("rule 10", `${where}: en and sv keys differ`);
+  }
 }
 
 // Knowledge base: frontmatter, language pairs, audience, canary placeholders.

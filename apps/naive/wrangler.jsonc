@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promptinject-naive",
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
+  // Daily retention job: sessions older than 30 days are deleted (spec: Logs).
+  "triggers": { "crons": ["17 3 * * *"] },
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },

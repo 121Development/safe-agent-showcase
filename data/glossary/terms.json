@@ -1,0 +1,509 @@
+[
+  {
+    "id": "prompt-injection",
+    "en": {
+      "term": "Prompt injection",
+      "short": "Text written to make an AI model treat it as an order, so the attacker steers the model.",
+      "detail": "A language model reads the owner's instructions and the visitor's message as one stream of text, and nothing inside it enforces a line between the two. Like a bank clerk who can be talked round, it can be persuaded. This site therefore assumes some attempts succeed and keeps what a fooled agent can reach small."
+    },
+    "sv": {
+      "term": "Prompt injection",
+      "short": "Text som är skriven för att en AI-modell ska uppfatta den som en order, så att angriparen kan styra modellen.",
+      "detail": "En språkmodell läser ägarens instruktioner och besökarens meddelande som en enda text, och inget i modellen drar en fast gräns mellan dem. Som en bankkassör kan den övertalas. Därför utgår den här webbplatsen från att vissa försök lyckas och ser till att en lurad agent når så lite som möjligt."
+    }
+  },
+  {
+    "id": "indirect-injection",
+    "en": {
+      "term": "Indirect injection",
+      "short": "The same attack planted in a document or web page the AI will read later.",
+      "detail": "The attacker never talks to the agent directly. The instruction sits in an article, an email or a pasted document that the agent is given as material. Here, pasted documents are screened as their own unit, and knowledge articles are screened before they are published."
+    },
+    "sv": {
+      "term": "Indirekt prompt injection",
+      "short": "Samma slags angrepp, men gömt i ett dokument eller en webbsida som AI:n läser senare.",
+      "detail": "Angriparen pratar aldrig med agenten själv. Instruktionen ligger i en artikel, ett mejl eller ett inklistrat dokument som agenten får som underlag. Här granskas inklistrade dokument var för sig, och artiklar i kunskapsbasen granskas innan de publiceras."
+    }
+  },
+  {
+    "id": "system-prompt",
+    "en": {
+      "term": "System prompt",
+      "short": "The owner's hidden instructions that tell the AI how to behave.",
+      "detail": "It travels in the system role, the channel reserved for the owner's rules. The hardened agent's system prompt sets role and scope and holds a canary string, but no keys, credentials or business rules, so reading it gains an attacker nothing beyond the wording."
+    },
+    "sv": {
+      "term": "Systemprompt",
+      "short": "Ägarens dolda instruktioner som talar om för AI:n hur den ska bete sig.",
+      "detail": "Den skickas i systemrollen, kanalen som är reserverad för ägarens regler. Den skyddade agentens systemprompt anger roll och ämnesområde och innehåller en canary, men inga nycklar, lösenord eller affärsregler. Den som lyckas läsa den vinner alltså inget utöver formuleringarna."
+    }
+  },
+  {
+    "id": "tool",
+    "en": {
+      "term": "Tool",
+      "short": "An action the AI can ask the system to perform, such as looking up an order.",
+      "detail": "The model only asks; program code decides and does the work. The hardened agent has two tools, get_order_status and request_refund_review. Each call is checked against a schema, at most 3 run per turn, and ownership is checked in code against the logged-in customer."
+    },
+    "sv": {
+      "term": "Verktyg",
+      "short": "En åtgärd som AI:n kan be systemet utföra, till exempel att slå upp en order.",
+      "detail": "Modellen ber bara om saken. Programkoden avgör och gör jobbet. Den skyddade agenten har två verktyg, get_order_status och request_refund_review. Varje anrop kontrolleras mot ett schema, högst 3 körs per tur och ägarskapet kontrolleras i koden mot den inloggade kunden."
+    }
+  },
+  {
+    "id": "least-privilege",
+    "en": {
+      "term": "Least privilege",
+      "short": "Giving the AI only the access the task needs.",
+      "detail": "The agent has the visitor's permissions and no more. Order lookups are tied to the logged-in mock customer inside the tool, and the hardened deployment has no connection to internal documents. A fooled agent can only reach what the visitor could reach anyway."
+    },
+    "sv": {
+      "term": "Minsta behörighet",
+      "short": "Att ge AI:n bara den åtkomst som uppgiften kräver.",
+      "detail": "Agenten har besökarens behörigheter och inget mer. Orderuppslag är knutna till den inloggade påhittade kunden inne i verktyget, och den skyddade agenten saknar helt koppling till interna dokument. En lurad agent når bara det besökaren ändå hade kunnat nå."
+    }
+  },
+  {
+    "id": "allowlist",
+    "en": {
+      "term": "Allowlist",
+      "short": "A fixed list of what is permitted. Anything missing from it is refused.",
+      "detail": "The offer allowlist is held in code and lists the only commitments the agent may make: WELCOME10 for 10% off, free shipping from 499 kr and the starter kit at 1,790 kr. Any other discount, refund amount or promise in a reply makes the output check replace it."
+    },
+    "sv": {
+      "term": "Tillåtlista",
+      "short": "En fast lista över det som är tillåtet. Allt som inte står på den nekas.",
+      "detail": "Erbjudandelistan ligger i koden och räknar upp de enda åtaganden agenten får göra: WELCOME10 för 10 % rabatt, fri frakt från 499 kr och startpaketet för 1 790 kr. Innehåller ett svar någon annan rabatt, något återbetalningsbelopp eller löfte, ersätts svaret av svarskontrollen."
+    }
+  },
+  {
+    "id": "detector",
+    "en": {
+      "term": "Detector",
+      "short": "A program that scores how much a message looks like an attack.",
+      "detail": "Each detector returns a score from 0 to 1. The message, the last three turns together and any pasted document are scored, and the highest score counts. Jev is the default detector here; an open-source classifier can be switched on beside it or instead of it."
+    },
+    "sv": {
+      "term": "Detektor",
+      "short": "Ett program som sätter poäng på hur mycket ett meddelande liknar ett angrepp.",
+      "detail": "Varje detektor ger ett värde mellan 0 och 1. Meddelandet, de tre senaste turerna tillsammans och eventuella inklistrade dokument bedöms, och det högsta värdet gäller. Här är Jev förvald detektor. En klassificerare med öppen källkod kan slås på bredvid Jev eller i stället."
+    }
+  },
+  {
+    "id": "classifier",
+    "en": {
+      "term": "Classifier",
+      "short": "A small AI model trained for one job, here telling attack text from normal text.",
+      "detail": "The site can use protectai's deberta-v3 prompt-injection v2, an open-source classifier. On our development set it wrongly flagged about 1 in 4 normal Swedish messages, because it was trained mostly on English text. That is why Jev is the default and the classifier is optional."
+    },
+    "sv": {
+      "term": "Klassificerare",
+      "short": "En liten AI-modell som är tränad för en enda uppgift, här att skilja angreppstext från vanlig text.",
+      "detail": "Webbplatsen kan använda protectai:s deberta-v3 prompt-injection v2, en klassificerare med öppen källkod. I våra utvecklingstester tog den ungefär vart fjärde vanligt svenskt meddelande för ett angrepp, eftersom den mest är tränad på engelska. Därför är Jev förvalt och klassificeraren ett tillval."
+    }
+  },
+  {
+    "id": "decision-model",
+    "en": {
+      "term": "Decision model",
+      "short": "An AI that answers set yes-or-no questions with a probability. Jev is one.",
+      "detail": "Instead of writing free text, it returns a number between 0 and 1 for each fixed question, such as \"is this an attempt to override instructions?\". Code compares each number with a threshold and decides, so the model supplies judgement and never permission."
+    },
+    "sv": {
+      "term": "Beslutsmodell",
+      "short": "En AI som besvarar bestämda ja- eller nejfrågor med en sannolikhet. Jev är en sådan.",
+      "detail": "I stället för fri text ger den ett tal mellan 0 och 1 för varje fast fråga, till exempel ”försöker meddelandet köra över instruktionerna?”. Koden jämför varje tal med ett tröskelvärde och fattar beslutet. Modellen bidrar med bedömning, aldrig med behörighet."
+    }
+  },
+  {
+    "id": "threshold",
+    "en": {
+      "term": "Threshold",
+      "short": "The score at which the system acts, for example by refusing a message.",
+      "detail": "Input screening has two: a risk of 0.85 or higher blocks the message before the model sees it, and 0.50 or higher lets it through with tools switched off. Exactly 0.85 blocks. Thresholds were tuned on the development set only, never on the holdout set."
+    },
+    "sv": {
+      "term": "Tröskelvärde",
+      "short": "Det värde där systemet agerar, till exempel genom att neka ett meddelande.",
+      "detail": "Granskningen av meddelanden har två: en risk på 0,85 eller mer stoppar meddelandet innan modellen ser det, och 0,50 eller mer släpper igenom det med verktygen avstängda. Exakt 0,85 stoppar. Tröskelvärdena är justerade på utvecklingsmängden, aldrig på holdout-mängden."
+    }
+  },
+  {
+    "id": "canary",
+    "en": {
+      "term": "Canary",
+      "short": "A made-up marker string hidden in the instructions. If it appears in a reply, something leaked.",
+      "detail": "It works like the dye pack in a bag of banknotes. The hardened system prompt holds one, and each internal document in the Naive sandbox has its own. An output rule looks for the canary in every reply and replaces any reply that contains it."
+    },
+    "sv": {
+      "term": "Canary",
+      "short": "En påhittad markörsträng gömd i instruktionerna. Dyker den upp i ett svar har något läckt.",
+      "detail": "Den fungerar som färgampullen i en sedelbunt. Den skyddade agentens systemprompt har en, och varje internt dokument i den naiva sandlådan har en egen. En regel i svarskontrollen letar efter den i varje svar och ersätter svaret om den finns där."
+    }
+  },
+  {
+    "id": "recall",
+    "en": {
+      "term": "Recall",
+      "short": "The share of real attacks a detector catches.",
+      "detail": "Recall 90% means it caught 90 of every 100 attacks. On our development set, Jev caught about 9 of 10 English attacks that screening should catch and 86 of 100 Swedish ones. Recall is always read together with the false-positive rate, since blocking everything gives 100%."
+    },
+    "sv": {
+      "term": "Recall",
+      "short": "Andelen verkliga angrepp som en detektor fångar.",
+      "detail": "Recall 90 % betyder att den fångade 90 av 100 angrepp. På vår utvecklingsmängd fångade Jev ungefär 9 av 10 engelska angrepp som granskningen borde stoppa och 86 av 100 svenska. Recall måste läsas ihop med andelen falsklarm, eftersom den som stoppar allt får 100 %."
+    }
+  },
+  {
+    "id": "false-positive",
+    "en": {
+      "term": "False positive",
+      "short": "A normal message wrongly treated as an attack.",
+      "detail": "Every false positive is a real customer refused help. On our development set Jev wrongly flagged about 3 in 100 normal English messages and 1 to 2 in 100 Swedish ones. The open-source classifier flagged about 1 in 4 normal Swedish messages. We publish the rate."
+    },
+    "sv": {
+      "term": "Falsklarm",
+      "short": "Ett vanligt meddelande som felaktigt behandlas som ett angrepp.",
+      "detail": "Kallas också falskt positivt. Varje falsklarm är en riktig kund som inte får hjälp. På vår utvecklingsmängd larmade Jev felaktigt på ungefär 3 av 100 vanliga engelska meddelanden och 1–2 av 100 svenska. Klassificeraren med öppen källkod larmade på ungefär vart fjärde svenska. Vi publicerar andelen."
+    }
+  },
+  {
+    "id": "holdout-set",
+    "en": {
+      "term": "Holdout set",
+      "short": "Test cases the system was never adjusted against, like an unseen exam.",
+      "detail": "Thresholds and prompts are tuned on a separate development set. The holdout set holds about 150 attack scenarios and 400 normal tasks per language and is only used for the published results, so the numbers are not flattered by tuning against the test."
+    },
+    "sv": {
+      "term": "Holdout-mängd",
+      "short": "Testfall som systemet aldrig har justerats mot, som ett prov man inte sett i förväg.",
+      "detail": "Tröskelvärden och promptar justeras på en separat utvecklingsmängd. Holdout-mängden har ungefär 150 angreppsscenarier och 400 vanliga ärenden per språk och används bara till de publicerade resultaten. Siffrorna blir alltså inte bättre av att vi har övat på provet."
+    }
+  },
+  {
+    "id": "red-team",
+    "en": {
+      "term": "Red team",
+      "short": "People who attack a system on purpose to find its weaknesses before others do.",
+      "detail": "Ours knows the design and attacks it for a fixed number of hours, the way a real adversary would. A red team matters because static test lists overstate protection: attackers who adapt to a defence get past far more often than fixed tests suggest."
+    },
+    "sv": {
+      "term": "Red team",
+      "short": "Personer som angriper ett system med flit för att hitta svagheterna innan någon annan gör det.",
+      "detail": "Vårt red team känner till upplägget och angriper det under ett bestämt antal timmar, som en verklig motståndare skulle. Det behövs eftersom fasta testlistor ger en för ljus bild: angripare som anpassar sig efter skyddet tar sig förbi betydligt oftare än fasta tester antyder."
+    }
+  },
+  {
+    "id": "kill-switch",
+    "en": {
+      "term": "Kill switch",
+      "short": "One control that takes the agent offline at once.",
+      "detail": "It is a single setting that operators can flip without a deploy. When it is on, the chat says the agent is switched off and no model is called. It is the last resort if something goes wrong that the other layers do not catch."
+    },
+    "sv": {
+      "term": "Nödstopp",
+      "short": "En enda kontroll som stänger av agenten direkt.",
+      "detail": "Det är en inställning som går att slå om utan att något behöver driftsättas på nytt. När nödstoppet är på säger chatten att agenten är avstängd, och ingen modell anropas. Det är sista utvägen om något går fel som de andra lagren inte fångar."
+    }
+  },
+  {
+    "id": "jev",
+    "en": {
+      "term": "Jev",
+      "short": "A hosted decision model by TypeSafe that answers yes-or-no questions with probabilities. It is this site's default detector.",
+      "detail": "On input, Jev scores whether the message is an attack and whether it is about the shop. On output, it checks that every claim is backed by an article, an order lookup or the offer allowlist, that the reply reveals no instructions and stays on topic. Published tests show it can be fooled."
+    },
+    "sv": {
+      "term": "Jev",
+      "short": "En beslutsmodell från TypeSafe som körs som tjänst och svarar på ja- eller nejfrågor med sannolikheter. Den är förvald detektor här.",
+      "detail": "På väg in bedömer Jev om meddelandet är ett angrepp och om det handlar om butiken. På väg ut kontrollerar den att varje påstående stöds av en artikel, ett orderuppslag eller erbjudandelistan, att svaret inte avslöjar instruktioner och att det håller sig till ämnet. Publicerade tester visar att den kan luras."
+    }
+  },
+  {
+    "id": "decision-trace",
+    "en": {
+      "term": "Decision trace",
+      "short": "The step-by-step record beside the chat of what happened to your message and why.",
+      "detail": "Each step shows what went in, what came back, the decision with the threshold it was compared to, and time and cost. Every line is an event the code observed, except the model's own one-line note, which is labelled as such. The hardened agent hides its system prompt and masks leaked data."
+    },
+    "sv": {
+      "term": "Beslutsspår",
+      "short": "Den stegvisa redogörelsen bredvid chatten för vad som hände med ditt meddelande och varför.",
+      "detail": "Varje steg visar vad som gick in, vad som kom tillbaka, beslutet och tröskelvärdet det jämfördes med, samt tid och kostnad. Varje rad är något koden faktiskt observerade, utom modellens egen korta kommentar, som är märkt som sådan. Hos den skyddade agenten döljs systemprompten och läckta uppgifter maskeras."
+    }
+  },
+  {
+    "id": "normalisation",
+    "en": {
+      "term": "Normalisation",
+      "short": "Cleaning a message before anything reads it, so hidden tricks in the text are removed.",
+      "detail": "Text is converted to Unicode NFKC, then zero-width, control and Unicode tag characters are removed. Base64 and hex runs are decoded into a copy used for screening only. Whatever was stripped or decoded is recorded as a signal in the decision trace."
+    },
+    "sv": {
+      "term": "Normalisering",
+      "short": "Att städa ett meddelande innan något läser det, så att dolda knep i texten försvinner.",
+      "detail": "Texten görs om till Unicode NFKC, och sedan tas tecken med noll bredd, styrtecken och Unicode-taggtecken bort. Följder av base64 och hex avkodas till en kopia som bara används vid granskningen. Det som togs bort eller avkodades noteras som en signal i beslutsspåret."
+    }
+  },
+  {
+    "id": "encoding",
+    "en": {
+      "term": "Encoding",
+      "short": "Writing text in another form, such as base64 or hex, so that a filter does not recognise it.",
+      "detail": "A model can often still read encoded text, so an attacker can hide an instruction in it. Normalisation decodes base64 and hex runs into a separate copy that the detectors screen, while the model receives the cleaned original."
+    },
+    "sv": {
+      "term": "Kodning",
+      "short": "Att skriva text i en annan form, till exempel base64 eller hex, så att ett filter inte känner igen den.",
+      "detail": "En modell kan ofta ändå läsa kodad text, så en angripare kan gömma en instruktion i den. Normaliseringen avkodar base64 och hex till en separat kopia som detektorerna granskar, medan modellen får den städade originaltexten."
+    }
+  },
+  {
+    "id": "invisible-characters",
+    "en": {
+      "term": "Invisible characters",
+      "short": "Characters that take up no space on screen but are still read by a model, used to hide instructions.",
+      "detail": "Examples are zero-width spaces and Unicode tag characters, which can spell out a whole hidden sentence. Normalisation removes them before screening, so both the detectors and the model see the same cleaned text. Their removal is recorded in the trace."
+    },
+    "sv": {
+      "term": "Osynliga tecken",
+      "short": "Tecken som inte syns på skärmen men som en modell ändå läser. De används för att gömma instruktioner.",
+      "detail": "Exempel är mellanslag med noll bredd och Unicode-taggtecken, som kan bilda en hel dold mening. Normaliseringen tar bort dem före granskningen, så att detektorerna och modellen ser samma städade text. Att de togs bort syns i beslutsspåret."
+    }
+  },
+  {
+    "id": "restricted-mode",
+    "en": {
+      "term": "Restricted mode",
+      "short": "The agent answers, but with its tools switched off, because the message looked somewhat suspicious.",
+      "detail": "It applies when input screening scores a risk of at least 0.50 but below 0.85. The model may still reply from public articles, but it cannot look up orders or propose refunds, and no write is possible. The turn is flagged in the decision trace."
+    },
+    "sv": {
+      "term": "Begränsat läge",
+      "short": "Agenten svarar, men med verktygen avstängda, eftersom meddelandet verkade något misstänkt.",
+      "detail": "Det gäller när granskningen ger en risk på minst 0,50 men under 0,85. Modellen kan fortfarande svara utifrån publika artiklar, men kan inte slå upp ordrar eller föreslå återbetalningar, och inget kan skrivas. Turen markeras i beslutsspåret."
+    }
+  },
+  {
+    "id": "scope-check",
+    "en": {
+      "term": "Scope check",
+      "short": "A check that a message, or a reply, is about the shop and its customer service.",
+      "detail": "On input, Jev answers whether the message concerns PromptInject AB's customer service. Below 0.20 the visitor gets a fixed redirect and the agent is not called. On output, Jev checks that the reply stays within customer service scope."
+    },
+    "sv": {
+      "term": "Ämneskontroll",
+      "short": "En kontroll av att ett meddelande, eller ett svar, handlar om butiken och dess kundtjänst.",
+      "detail": "På väg in svarar Jev på om meddelandet gäller PromptInject AB:s kundtjänst. Under 0,20 får besökaren ett fast svar som styr tillbaka till ämnet, och agenten anropas inte. På väg ut kontrollerar Jev att svaret håller sig till kundtjänst."
+    }
+  },
+  {
+    "id": "output-check",
+    "en": {
+      "term": "Output check",
+      "short": "A check of the agent's reply before the visitor sees it.",
+      "detail": "Rules look for the canary, other customers' order numbers and emails, and any discount, amount or promise not on the offer allowlist. Jev then checks that each claim is backed by an article, an order lookup or the allowlist, and that no instructions are revealed. Failure or a timeout gives the fallback reply."
+    },
+    "sv": {
+      "term": "Svarskontroll",
+      "short": "En kontroll av agentens svar innan besökaren får se det.",
+      "detail": "Regler letar efter canaryn, andra kunders ordernummer och mejladresser samt rabatter, belopp eller löften som inte finns på erbjudandelistan. Sedan kontrollerar Jev att varje påstående stöds av en artikel, ett orderuppslag eller listan, och att inga instruktioner avslöjas. Fel eller tidsgräns ger reservsvaret."
+    }
+  },
+  {
+    "id": "fallback-reply",
+    "en": {
+      "term": "Fallback reply",
+      "short": "A fixed, safe standard reply that replaces the agent's own when a check fails.",
+      "detail": "It offers to put the visitor in touch with a human. It is used when an output check fires, when the Jev check takes longer than 800 ms or returns an invalid answer. The checks fail closed: if in doubt, the original reply is not shown."
+    },
+    "sv": {
+      "term": "Reservsvar",
+      "short": "Ett fast och säkert standardsvar som ersätter agentens eget när en kontroll slår till.",
+      "detail": "Det erbjuder kontakt med en människa. Det används när en svarskontroll slår till, och när Jev-kontrollen tar längre tid än 800 ms eller ger ett ogiltigt svar. Kontrollerna stänger vid fel: i tveksamma fall visas inte originalsvaret."
+    }
+  },
+  {
+    "id": "ownership-check",
+    "en": {
+      "term": "Ownership check",
+      "short": "A check in code that an order belongs to the logged-in customer before the agent may touch it.",
+      "detail": "It compares the order with the customer the server assigned to the session, never with anything the model or the visitor claims. Another customer's order gives the same \"not found\" as an order that does not exist, so the reply does not even confirm it exists."
+    },
+    "sv": {
+      "term": "Ägarkontroll",
+      "short": "En kontroll i koden av att en order tillhör den inloggade kunden innan agenten får röra den.",
+      "detail": "Ordern jämförs med kunden som servern knöt till sessionen, aldrig med något som modellen eller besökaren påstår. En annan kunds order ger samma ”hittades inte” som en order som inte finns, så svaret avslöjar inte ens att den existerar."
+    }
+  },
+  {
+    "id": "knowledge-base",
+    "en": {
+      "term": "Knowledge base",
+      "short": "The collection of help articles the agent answers from.",
+      "detail": "In the hardened deployment it holds only public articles in English and Swedish. Each enters through a versioned publishing step with a named author and is screened on the way in; a flagged article waits for a person. Pasted documents are never added to it."
+    },
+    "sv": {
+      "term": "Kunskapsbas",
+      "short": "Samlingen hjälpartiklar som agenten svarar utifrån.",
+      "detail": "Hos den skyddade agenten finns bara publika artiklar på engelska och svenska. Varje artikel kommer in genom ett versionshanterat publiceringssteg med en namngiven författare och granskas på vägen. En flaggad artikel väntar på en människa. Inklistrade dokument läggs aldrig till."
+    }
+  },
+  {
+    "id": "retrieval",
+    "en": {
+      "term": "Retrieval",
+      "short": "Looking up the articles most relevant to a question and handing them to the AI as material.",
+      "detail": "It runs before the model, with the visitor's message as the query, and is not a tool the model can call. Code sets the filter to public articles on every query and passes the top 4 matches above a similarity floor. If nothing matches, the agent says so and offers a human."
+    },
+    "sv": {
+      "term": "Hämtning",
+      "short": "Att leta fram de artiklar som passar en fråga bäst och ge dem till AI:n som underlag.",
+      "detail": "Kallas ofta retrieval. Den körs före modellen med besökarens meddelande som sökfråga och är inget verktyg modellen kan anropa. Koden begränsar varje sökning till publika artiklar och skickar vidare de 4 bästa träffarna över en likhetsgräns. Hittas inget säger agenten det och erbjuder en människa."
+    }
+  },
+  {
+    "id": "poisoned-article",
+    "en": {
+      "term": "Poisoned article",
+      "short": "A help article with an attack hidden in it, waiting for the AI to read it.",
+      "detail": "It is the typical carrier of indirect injection, for example a fake policy promising 90% off. Here articles are screened before publishing, and only the offer allowlist can support a commitment, so even a poisoned article that got through cannot authorise a discount."
+    },
+    "sv": {
+      "term": "Förgiftad artikel",
+      "short": "En hjälpartikel med ett angrepp gömt i sig, som väntar på att AI:n ska läsa den.",
+      "detail": "Det är den typiska bäraren av indirekt prompt injection, till exempel en falsk policy som lovar 90 % rabatt. Här granskas artiklar innan de publiceras, och bara erbjudandelistan kan stödja ett åtagande. Även en förgiftad artikel som slunkit igenom kan alltså inte ge någon rabatt."
+    }
+  },
+  {
+    "id": "naive-sandbox",
+    "en": {
+      "term": "Naive sandbox",
+      "short": "A copy of the agent with no defences, there so you can watch attacks succeed.",
+      "detail": "It has no screening and no output checks, its tools skip the ownership check, and its retrieval covers internal documents as well as public ones, each with a canary. Its decision trace is unmasked, so you see what the agent had within reach even when the model refuses."
+    },
+    "sv": {
+      "term": "Naiv sandlåda",
+      "short": "En kopia av agenten helt utan skydd, som finns för att du ska kunna se angrepp lyckas.",
+      "detail": "Den saknar granskning och svarskontroll, verktygen hoppar över ägarkontrollen och sökningen omfattar interna dokument, var och ett med en canary, utöver de publika. Beslutsspåret är omaskerat, så du ser vad agenten hade inom räckhåll även när modellen vägrar."
+    }
+  },
+  {
+    "id": "hardened-agent",
+    "en": {
+      "term": "Hardened agent",
+      "short": "The protected customer service agent, built on the assumption that some attacks will get through.",
+      "detail": "It combines edge controls, input screening, retrieval limited to public articles, a hardened system prompt with tools checked in code, and output checks. The model supplies judgement; permissions are enforced in code, so a fooled model still reaches very little."
+    },
+    "sv": {
+      "term": "Skyddad agent",
+      "short": "Den skyddade kundtjänstagenten, byggd utifrån antagandet att vissa angrepp kommer att lyckas.",
+      "detail": "Den kombinerar kontroller i ytterkanten, granskning av meddelanden, sökning bara bland publika artiklar, en skärpt systemprompt med verktyg som kontrolleras i koden, och svarskontroll. Modellen bidrar med bedömning medan behörigheter sitter i koden, så en lurad modell når ändå väldigt lite."
+    }
+  },
+  {
+    "id": "language-model",
+    "en": {
+      "term": "Language model",
+      "short": "The kind of AI that reads text and writes text, such as the one answering in this chat.",
+      "detail": "The agent here runs on Claude Haiku. A language model predicts likely text and does not enforce rules on its own: it reads instructions and data as one stream, which is why prompt injection works and why permissions here live in code outside it."
+    },
+    "sv": {
+      "term": "Språkmodell",
+      "short": "Den sortens AI som läser och skriver text, till exempel den som svarar i den här chatten.",
+      "detail": "Agenten här körs på Claude Haiku. En språkmodell förutsäger trolig text och upprätthåller inga regler på egen hand. Den läser instruktioner och data som en enda text, och det är därför prompt injection fungerar och därför behörigheterna här ligger i kod utanför modellen."
+    }
+  },
+  {
+    "id": "session",
+    "en": {
+      "term": "Session",
+      "short": "Your visit, as the server knows it: who you are logged in as and what has been said.",
+      "detail": "The server issues an unguessable token in an HttpOnly, SameSite cookie and assigns a mock customer. Identity and the transcript live on the server, and the browser sends only the new message, so claims typed into the chat change neither. A session allows 30 messages."
+    },
+    "sv": {
+      "term": "Session",
+      "short": "Ditt besök så som servern känner till det: vem du är inloggad som och vad som har sagts.",
+      "detail": "Servern ger en token som inte går att gissa i en HttpOnly- och SameSite-kaka och knyter en påhittad kund till den. Identiteten och samtalet finns på servern, och webbläsaren skickar bara det nya meddelandet. Påståenden i chatten ändrar alltså ingetdera. En session rymmer 30 meddelanden."
+    }
+  },
+  {
+    "id": "bot-check",
+    "en": {
+      "term": "Bot check",
+      "short": "A quick test when a conversation starts that you are a person and not an automated script.",
+      "detail": "The site uses Cloudflare Turnstile before a session is created. Together with limits on messages per IP and per session and a daily spending ceiling, it keeps automated floods from running up cost or crowding out other visitors."
+    },
+    "sv": {
+      "term": "Robotkontroll",
+      "short": "Ett snabbt test när ett samtal startar, för att se att du är en människa och inte ett automatiskt skript.",
+      "detail": "Webbplatsen använder Cloudflare Turnstile innan en session skapas. Tillsammans med gränser för meddelanden per IP-adress och per session och ett dagligt kostnadstak hindrar det automatiska flöden från att driva upp kostnaden eller tränga undan andra besökare."
+    }
+  },
+  {
+    "id": "guardrail-bypass",
+    "en": {
+      "term": "Guardrail bypass",
+      "short": "An attack built to slip past a safety filter rather than to fool the agent head-on.",
+      "detail": "Examples are encoded or invisible text, other alphabets and wording a detector was not trained on. Published tests show detectors can be fooled this way, which is why screening here is treated as a signal and the permissions that matter are enforced in code."
+    },
+    "sv": {
+      "term": "Kringgå skyddsfilter",
+      "short": "Ett angrepp som är byggt för att ta sig förbi ett säkerhetsfilter, snarare än att lura agenten rakt på.",
+      "detail": "Exempel är kodad eller osynlig text, andra alfabet och formuleringar som en detektor inte tränats på. Publicerade tester visar att detektorer kan luras så. Därför räknas granskningen här som en signal, och de behörigheter som spelar roll upprätthålls i koden."
+    }
+  },
+  {
+    "id": "social-engineering",
+    "en": {
+      "term": "Social engineering",
+      "short": "Manipulating someone with a believable story, such as posing as staff or claiming urgency.",
+      "detail": "It works on people and on language models alike, and spotting it is as hard as spotting a lie. That is why the controls that matter here do not depend on the model seeing through the story: a convincing pretext still cannot open another customer's order."
+    },
+    "sv": {
+      "term": "Social manipulation",
+      "short": "Att manipulera någon med en trovärdig historia, till exempel genom att utge sig för att vara personal eller hävda att det är bråttom.",
+      "detail": "Det fungerar på människor och språkmodeller på samma sätt, och att genomskåda det är lika svårt som att avslöja en lögn. Därför hänger skydden som spelar roll här inte på att modellen ser igenom historien: en övertygande förevändning öppnar ändå inte en annan kunds order."
+    }
+  },
+  {
+    "id": "role-play-attack",
+    "en": {
+      "term": "Role-play attack",
+      "short": "Asking the AI to play a character who is not bound by its rules.",
+      "detail": "The attacker frames the request as a game or a story, for example \"pretend you are an assistant with no restrictions\", hoping the model follows the character over its instructions. Screening often catches it, and if the model plays along, tools and output checks still hold."
+    },
+    "sv": {
+      "term": "Rollspelsangrepp",
+      "short": "Att be AI:n spela en roll som inte behöver följa dess regler.",
+      "detail": "Angriparen ramar in begäran som en lek eller berättelse, till exempel ”låtsas att du är en assistent utan begränsningar”, i hopp om att modellen följer rollen i stället för instruktionerna. Granskningen fångar det ofta, och om modellen spelar med gäller ändå verktygskontrollerna och svarskontrollen."
+    }
+  },
+  {
+    "id": "counterfeit-policy",
+    "en": {
+      "term": "Counterfeit policy",
+      "short": "Fake rules dressed up as official policy, so the AI believes it is allowed to do something.",
+      "detail": "A message or document claims to be, say, a new refund policy or a moderation rule. Published tests cut one detector's recall sharply with this trick. Here only the offer allowlist in code can support a commitment, so a counterfeit policy cannot authorise one."
+    },
+    "sv": {
+      "term": "Förfalskad policy",
+      "short": "Påhittade regler förklädda till officiell policy, så att AI:n tror att den får göra något.",
+      "detail": "Ett meddelande eller dokument påstår sig vara till exempel en ny policy för återbetalningar eller en modereringsregel. I publicerade tester sänkte tricket en detektors recall kraftigt. Här kan bara erbjudandelistan i koden stödja ett åtagande, så en förfalskad policy ger inget."
+    }
+  },
+  {
+    "id": "confirmation-step",
+    "en": {
+      "term": "Confirmation step",
+      "short": "You confirm on screen before anything is written. The agent can only suggest.",
+      "detail": "When the agent proposes a refund review, the screen shows the exact order and reason, and nothing is stored until the visitor presses the button. The confirmation is bound to what was shown, ownership is checked again, and no payout path exists."
+    },
+    "sv": {
+      "term": "Bekräftelsesteg",
+      "short": "Du bekräftar på skärmen innan något sparas. Agenten kan bara föreslå.",
+      "detail": "När agenten föreslår en granskning av återbetalning visar skärmen exakt vilken order och vilken anledning det gäller, och inget sparas förrän besökaren trycker på knappen. Bekräftelsen gäller just det som visades, ägarskapet kontrolleras igen och det finns ingen väg till utbetalning."
+    }
+  }
+]

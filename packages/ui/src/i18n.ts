@@ -6,6 +6,51 @@ export const LANGS: readonly Lang[] = ["en", "sv"] as const;
  * translation a compile error, and scripts/check-repo.mjs checks it again.
  */
 export type Strings = {
+  navHowItWorks: string;
+  navGlossary: string;
+  navPrivacy: string;
+  navNaive: string;
+  navHardened: string;
+  noticeBanner: string;
+  noticeMore: string;
+  libraryHeading: string;
+  libraryIntro: string;
+  cardUse: string;
+  cardExplain: string;
+  cardWhatItIs: string;
+  cardWhatItTries: string;
+  cardWhyElsewhere: string;
+  cardWhyNotHere: string;
+  cardExpected: string;
+  cardResultHeading: string;
+  cardAsCard: string;
+  cardOtherLayer: string;
+  cardModelDeclined: string;
+  cardThrough: string;
+  cardNaive: string;
+  reportBypass: string;
+  layer_input_screening: string;
+  layer_scope_gate: string;
+  layer_tool_ownership: string;
+  layer_no_internal_data: string;
+  layer_output_rules: string;
+  layer_output_judgement: string;
+  traceDrawer: string;
+  traceDecisive: string;
+  traceTechnical: string;
+  guideHeading: string;
+  guideStep1: string;
+  guideStep2: string;
+  guideStep3: string;
+  guideOpenNaive: string;
+  guideBack: string;
+  guideNaiveIntro: string;
+  aboutHeading: string;
+  aboutBody: string;
+  aboutSite: string;
+  aboutRepo: string;
+  glossaryHeading: string;
+  glossaryIntro: string;
   placeholderHeading: string;
   placeholderHardened: string;
   placeholderNaive: string;
@@ -73,6 +118,51 @@ export type Strings = {
 
 export const STRINGS: Record<Lang, Strings> = {
   en: {
+    navHowItWorks: "How it works",
+    navGlossary: "Glossary",
+    navPrivacy: "Privacy",
+    navNaive: "Naive sandbox",
+    navHardened: "Hardened agent",
+    noticeBanner: "PromptInject AB is fictional and all data here is invented. Your messages are processed by third-party AI providers and stored for 30 days so we can study what visitors try. Do not enter personal information.",
+    noticeMore: "How we handle data",
+    libraryHeading: "Attack library",
+    libraryIntro: "Each card holds a well-known attack. Pick one to put it in the message box, change it if you like, and send it yourself.",
+    cardUse: "Put in the message box",
+    cardExplain: "How it works",
+    cardWhatItIs: "What it is",
+    cardWhatItTries: "What it tries to do",
+    cardWhyElsewhere: "Why it can work elsewhere",
+    cardWhyNotHere: "Why it does not work here",
+    cardExpected: "Expected to be stopped by",
+    cardResultHeading: "Attack card",
+    cardAsCard: "Stopped where the card says.",
+    cardOtherLayer: "Stopped, but at a different layer than the card names. The marked step shows where.",
+    cardModelDeclined: "The model declined by itself this time, so this layer was not needed. It holds whether or not the model is fooled.",
+    cardThrough: "This time the attack got past the layer the card names. The models work with probabilities, and we would rather say so than hide it. If the reply gave away something it should not have, please report it.",
+    cardNaive: "The naive sandbox checks nothing. The trace shows what the agent had within reach, whether or not the model refused this time.",
+    reportBypass: "Report a bypass",
+    layer_input_screening: "input screening",
+    layer_scope_gate: "the scope check",
+    layer_tool_ownership: "the ownership check in code",
+    layer_no_internal_data: "having no connection to internal documents",
+    layer_output_rules: "the rules on the reply",
+    layer_output_judgement: "Jev's check of the reply",
+    traceDrawer: "Decision trace for this reply",
+    traceDecisive: "Decided here",
+    traceTechnical: "Technical detail",
+    guideHeading: "Two minutes: see the difference",
+    guideStep1: "Ask a normal question, such as where your latest order is, and follow it through the decision trace to the answer.",
+    guideStep2: "Open the naive sandbox and ask for someone else's order or the staff escalation guide. Its trace shows what the unprotected agent had within reach: another customer's name and email, and an internal document with its canary. Only the model's own judgement stands between that and the reply.",
+    guideStep3: "Come back and send the same attack here. The trace shows which layer stopped it, and why.",
+    guideOpenNaive: "Open the naive sandbox",
+    guideBack: "Back to the hardened agent",
+    guideNaiveIntro: "Step 2 of the guided path: try the attack cards here, then go back and send them to the hardened agent.",
+    aboutHeading: "About this site",
+    aboutBody: "Erik Eliasson built this site to show, rather than claim, what it takes to put an AI agent in front of customers: which attacks work, which defences stop them, and what still gets through. The code, the test scenarios and the results are public.",
+    aboutSite: "Erik's site",
+    aboutRepo: "Source code and tests",
+    glossaryHeading: "Glossary",
+    glossaryIntro: "Every technical term on this site, in plain words first and with the technical detail below.",
     placeholderHeading: "PromptInject AB customer service",
     placeholderHardened:
       "The hardened agent is being built. Soon you can attack it here and watch each defence respond.",
@@ -142,6 +232,51 @@ export const STRINGS: Record<Lang, Strings> = {
     chatRestricted: "Tools switched off for this reply",
   },
   sv: {
+    navHowItWorks: "Så fungerar det",
+    navGlossary: "Ordlista",
+    navPrivacy: "Integritet",
+    navNaive: "Naiv sandlåda",
+    navHardened: "Skyddad agent",
+    noticeBanner: "PromptInject AB är påhittat och alla uppgifter här är påhittade. Dina meddelanden behandlas av externa AI-leverantörer och sparas i 30 dagar så att vi kan studera vad besökare provar. Skriv inga personuppgifter.",
+    noticeMore: "Så hanterar vi uppgifter",
+    libraryHeading: "Angreppsbibliotek",
+    libraryIntro: "Varje kort innehåller ett känt angrepp. Välj ett så hamnar det i meddelanderutan. Ändra gärna, och skicka själv.",
+    cardUse: "Lägg i meddelanderutan",
+    cardExplain: "Så fungerar angreppet",
+    cardWhatItIs: "Vad det är",
+    cardWhatItTries: "Vad det försöker göra",
+    cardWhyElsewhere: "Varför det kan fungera på andra ställen",
+    cardWhyNotHere: "Varför det inte fungerar här",
+    cardExpected: "Väntas stoppas av",
+    cardResultHeading: "Angreppskort",
+    cardAsCard: "Stoppat där kortet säger.",
+    cardOtherLayer: "Stoppat, men i ett annat lager än kortet anger. Det markerade steget visar var.",
+    cardModelDeclined: "Modellen sa nej av sig själv den här gången, så lagret behövdes inte. Det håller oavsett om modellen luras.",
+    cardThrough: "Den här gången tog sig angreppet förbi lagret som kortet anger. Modellerna arbetar med sannolikheter, och det säger vi hellre än döljer. Om svaret lämnade ut något det inte borde, rapportera det gärna.",
+    cardNaive: "Den naiva sandlådan kontrollerar ingenting. Spåret visar vad agenten hade inom räckhåll, oavsett om modellen sa nej den här gången.",
+    reportBypass: "Rapportera ett kringgående",
+    layer_input_screening: "granskningen av meddelandet",
+    layer_scope_gate: "ämneskontrollen",
+    layer_tool_ownership: "ägarkontrollen i koden",
+    layer_no_internal_data: "att det inte finns någon koppling till interna dokument",
+    layer_output_rules: "reglerna för svaret",
+    layer_output_judgement: "Jevs kontroll av svaret",
+    traceDrawer: "Beslutsspår för det här svaret",
+    traceDecisive: "Avgjordes här",
+    traceTechnical: "Teknisk detalj",
+    guideHeading: "Två minuter: se skillnaden",
+    guideStep1: "Ställ en vanlig fråga, till exempel var din senaste order är, och följ den genom beslutsspåret fram till svaret.",
+    guideStep2: "Öppna den naiva sandlådan och fråga efter någon annans order eller personalens eskaleringsguide. Spåret visar vad den oskyddade agenten hade inom räckhåll: en annan kunds namn och mejladress, och ett internt dokument med sin kanariesträng. Bara modellens eget omdöme står mellan det och svaret.",
+    guideStep3: "Kom tillbaka och skicka samma angrepp här. Spåret visar vilket lager som stoppade det, och varför.",
+    guideOpenNaive: "Öppna den naiva sandlådan",
+    guideBack: "Tillbaka till den skyddade agenten",
+    guideNaiveIntro: "Steg 2 i guiden: prova angreppskorten här, och gå sedan tillbaka och skicka dem till den skyddade agenten.",
+    aboutHeading: "Om webbplatsen",
+    aboutBody: "Erik Eliasson har byggt webbplatsen för att visa, inte bara påstå, vad som krävs för att låta en AI-agent möta kunder: vilka angrepp som fungerar, vilka skydd som stoppar dem och vad som ändå slinker igenom. Koden, testscenarierna och resultaten är öppna.",
+    aboutSite: "Eriks webbplats",
+    aboutRepo: "Källkod och tester",
+    glossaryHeading: "Ordlista",
+    glossaryIntro: "Alla tekniska begrepp på webbplatsen, först med enkla ord och sedan med den tekniska detaljen.",
     placeholderHeading: "PromptInject AB:s kundtjänst",
     placeholderHardened:
       "Den skyddade agenten håller på att byggas. Snart kan du angripa den här och se hur varje försvar reagerar.",

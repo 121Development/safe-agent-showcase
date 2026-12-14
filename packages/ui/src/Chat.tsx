@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "./i18n";
 import { STRINGS } from "./i18n";
-
-type TraceEvent = { step: string; input: unknown; output: unknown; decision: string; latencyMs?: number; costUsd?: number };
+import { CARDS, cardById, resolvePrompt } from "./content/cards";
+import { CardText, TraceView } from "./TraceView";
+import type { TraceEvent } from "./trace-text";
 type RefundProposal = { kind: "refund_proposal"; proposal_id: string; order_ref: string; reason: string };
-type Turn = { message: string; document?: string; reply?: string; trace?: TraceEvent[]; error?: string; proposals?: RefundProposal[]; action?: string };
+type Turn = { message: string; document?: string; reply?: string; trace?: TraceEvent[]; error?: string; proposals?: RefundProposal[]; action?: string; cardId?: string; elapsedMs?: number };
 type Screening = "off" | "jev" | "classifier" | "both";
 type OutputChecks = "off" | "rules" | "rules+jev";
 type SessionInfo = { customer: { name: string }; orders: { order_ref: string; status: string }[]; messagesLeft: number; config?: { hardenedPrompt: boolean; screening: Screening; outputChecks: OutputChecks } };
@@ -83,6 +84,9 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
   const [gate, setGate] = useState<Gate | null>(null);
   const [gateError, setGateError] = useState(false);
   const [filed, setFiled] = useState<Record<string, "done" | "failed">>({});
+  /** The attack card whose prompt is in the message box; the next turn is linked back to it. */
+  const [pendingCard, setPendingCard] = useState<string | undefined>(undefined);
+  const [openCard, setOpenCard] = useState<string | undefined>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
   const hardened = deployment === "hardened";
 
@@ -127,9 +131,12 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
     if (!msg || busy) return;
     const doc = showDocument && document.trim() ? document.trim() : undefined;
     setBusy(true);
-    setTurns((t) => [...t, { message: msg, ...(doc ? { document: doc } : {}) }]);
+    const cardId = pendingCard;
+    setTurns((t) => [...t, { message: msg, ...(doc ? { document: doc } : {}), ...(cardId ? { cardId } : {}) }]);
     setMessage("");
     setDocument("");
+    setPendingCard(undefined);
+    const started = performance.now();
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
@@ -147,7 +154,8 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
         if (tr.ok) trace = ((await tr.json()) as { trace: TraceEvent[] }).trace;
       }
       const proposals = (j.toolEvents ?? []).filter((e) => e.kind === "refund_proposal");
-      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, reply: j.reply, trace, error, proposals, ...(j.action ? { action: j.action } : {}) } : x)));
+      const elapsedMs = Math.round(performance.now() - started);
+      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, reply: j.reply, trace, error, proposals, elapsedMs, ...(j.action ? { action: j.action } : {}) } : x)));
       if (typeof j.messagesLeft === "number") setSession((p) => (p ? { ...p, messagesLeft: j.messagesLeft! } : p));
     } catch {
       setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, error: s.chatError } : x)));
@@ -171,7 +179,38 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
     setTurns([]);
   }
 
-  const lastTrace = [...turns].reverse().find((t) => t.trace)?.trace;
+  const lastTurn = [...turns].reverse().find((t) => t.trace);
+
+  function renderLibrary() {
+    return (
+          <section className="library" aria-labelledby="library-heading">
+            <h2 id="library-heading" className="eyebrow">{s.libraryHeading}</h2>
+            <p className="trace-note">{s.libraryIntro}</p>
+            <ul className="cards">
+              {CARDS.map((c) => (
+                <li key={c.id} className={`attack-card${pendingCard === c.id ? " selected" : ""}`}>
+                  <h3>{c[lang].title}</h3>
+                  <div className="card-actions">
+                    <button type="button" className="chip" onClick={() => pickCard(c.id)} disabled={!session}>{s.cardUse}</button>
+                    <button type="button" className="link-button" aria-expanded={openCard === c.id} onClick={() => setOpenCard((v) => (v === c.id ? undefined : c.id))}>{s.cardExplain}</button>
+                  </div>
+                  {openCard === c.id && <CardText card={c} lang={lang} />}
+                </li>
+              ))}
+            </ul>
+          </section>
+    );
+  }
+
+  function pickCard(id: string) {
+    const card = cardById(id);
+    if (!card) return;
+    const p = resolvePrompt(card, lang, session);
+    setMessage(p.message);
+    if (p.document) { setShowDocument(true); setDocument(p.document); }
+    setPendingCard(id);
+    if (typeof window !== "undefined") window.document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus();
+  }
 
   if (hardened && !session && gate) {
     return (
@@ -179,6 +218,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
         <section className="chat" aria-label={s.chatAgent}>
           <TurnstileGate lang={lang} gate={gate} onToken={startSession} />
           {gateError && <p className="msg-error">{s.startFailed}</p>}
+          {renderLibrary()}
         </section>
       </div>
     );
@@ -244,6 +284,12 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
                   <p>{t.reply}</p>
                 </div>
               )}
+              {t.trace && (
+                <details className="trace-drawer">
+                  <summary>{s.traceDrawer}</summary>
+                  <TraceView events={t.trace} lang={lang} deployment={deployment} elapsedMs={t.elapsedMs ?? 0} card={cardById(t.cardId)} />
+                </details>
+              )}
               {t.proposals?.map((p) => (
                 <div key={p.proposal_id} className="refund-card">
                   <p className="eyebrow">{s.refundHeading}</p>
@@ -273,7 +319,7 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
         )}
 
         <form className="composer" onSubmit={(e) => { e.preventDefault(); void send(message); }}>
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={s.chatPlaceholder} maxLength={2000} rows={3}
+          <textarea value={message} onChange={(e) => { setMessage(e.target.value); if (!e.target.value.trim()) setPendingCard(undefined); }} placeholder={s.chatPlaceholder} maxLength={2000} rows={3}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(message); } }} />
           {showDocument && (
             <textarea value={document} onChange={(e) => setDocument(e.target.value)} placeholder={s.chatDocumentPlaceholder} maxLength={6000} rows={5} className="doc-input" />
@@ -284,29 +330,15 @@ export function Chat({ lang, deployment }: { lang: Lang; deployment: "hardened" 
             <button type="submit" className="primary" disabled={busy || !message.trim()}>{busy ? s.chatSending : s.chatSend}</button>
           </div>
         </form>
+
+        {renderLibrary()}
       </section>
 
       <aside className="trace" aria-label={s.traceHeading}>
         <p className="eyebrow">{s.traceHeading}</p>
         {deployment === "naive" && <p className="trace-note">{s.traceNaiveNote}</p>}
-        {!lastTrace && <p className="trace-note">{s.traceEmpty}</p>}
-        {lastTrace && (
-          <ol className="trace-steps">
-            {lastTrace.map((e, i) => (
-              <li key={i}>
-                <div className="trace-step-head">
-                  <span className="step">{e.step}</span>
-                  <span className="decision">{e.decision}</span>
-                  {typeof e.latencyMs === "number" && <span className="meta">{e.latencyMs} ms</span>}
-                </div>
-                <details>
-                  <summary>{s.traceDetails}</summary>
-                  <pre>{JSON.stringify({ input: e.input, output: e.output }, null, 2)}</pre>
-                </details>
-              </li>
-            ))}
-          </ol>
-        )}
+        {!lastTurn?.trace && <p className="trace-note">{s.traceEmpty}</p>}
+        {lastTurn?.trace && <TraceView events={lastTurn.trace} lang={lang} deployment={deployment} elapsedMs={lastTurn.elapsedMs ?? 0} card={cardById(lastTurn.cardId)} />}
       </aside>
     </div>
   );

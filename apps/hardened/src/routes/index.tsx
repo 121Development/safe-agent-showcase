@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Chat, SiteShell, pickLang } from "@showcase/ui";
+import { About, Chat, GuidedPath, SiteShell, pickLang } from "@showcase/ui";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -12,7 +12,9 @@ function Home() {
   const { lang } = Route.useSearch();
   return (
     <SiteShell lang={lang} deployment="hardened">
+      <GuidedPath lang={lang} />
       <Chat lang={lang} deployment="hardened" />
+      <About lang={lang} />
     </SiteShell>
   );
 }

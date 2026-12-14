@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promptinject-hardened",
   "main": "src/server.ts",
+  // Daily retention job: sessions older than 30 days are deleted (spec: Logs).
+  // Local development runs without the classifier container (no Docker here); its turns fail closed.
+  "dev": { "enable_containers": false },
+  "triggers": { "crons": ["17 3 * * *"] },
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },

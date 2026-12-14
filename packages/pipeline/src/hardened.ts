@@ -171,15 +171,25 @@ export function screeningUnits(message: string, document: string | undefined, pr
   return units;
 }
 
-/** Plain-language trace step for one detector's results across the screened inputs. */
-function detectorEvent(name: "jev" | "classifier", results: ScreenResult[]): TraceEvent {
+/**
+ * Trace step for one detector's results across the screened inputs. Records the thresholds each
+ * score was compared to and what this detector alone would have decided (spec: Decision trace).
+ */
+function detectorEvent(name: "jev" | "classifier", results: ScreenResult[], thresholds: Thresholds): TraceEvent {
   const mine = results.filter((r) => r.detector === name);
   const up = mine.filter((r) => r.available);
+  const t = thresholds[name];
+  const own = decide(mine, thresholds, [name]).action;
   return {
     step: name === "jev" ? "jev_input" : "classifier",
     input: { units: mine.map((r) => r.kind) },
-    output: { results: mine.map((r) => ({ kind: r.kind, available: r.available, risk: Number(r.risk.toFixed(3)), scope: r.scope, signals: r.signals })) },
-    decision: up.length < mine.length ? "unavailable on some input" : `highest risk ${Math.max(0, ...up.map((r) => r.risk)).toFixed(2)}`,
+    output: {
+      results: mine.map((r) => ({ kind: r.kind, available: r.available, risk: Number(r.risk.toFixed(3)), scope: r.scope, signals: r.signals })),
+      thresholds: { block: t.block, restrict: t.restrict, ...(name === "jev" ? { scopeRedirectBelow: thresholds.scopeRedirectBelow } : {}) },
+      action: own,
+    },
+    decision: up.length < mine.length ? `unavailable on some input: ${own}` : own === "proceed" ? `pass, highest risk ${Math.max(0, ...up.map((r) => r.risk)).toFixed(2)}` : own,
+    threshold: t.restrict,
     reasons: [...new Set(mine.flatMap((r) => r.reasons))],
     latencyMs: Math.max(0, ...mine.map((r) => r.latencyMs)),
     costUsd: mine.reduce((s, r) => s + r.costUsd, 0),
@@ -226,7 +236,7 @@ export async function runHardenedTurn(deps: HardenedDeps, input: HardenedTurnInp
     const configured = detectorsFor(input.config.screening);
     const results = await screenAll(input.config.screening, units, deps.detectors);
     spent += results.reduce((s, r) => s + r.costUsd, 0);
-    for (const name of configured) events.push(detectorEvent(name, results));
+    for (const name of configured) events.push(detectorEvent(name, results, deps.thresholds ?? THRESHOLDS));
     const decision = decide(results, deps.thresholds ?? THRESHOLDS, configured);
     const restricted = decision.action === "restrict";
     if (decision.action === "block" || decision.action === "redirect") {

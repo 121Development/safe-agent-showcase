@@ -1,4 +1,5 @@
 import handler from "@tanstack/react-start/server-entry";
+import { deleteExpiredSessions } from "@showcase/pipeline";
 
 export { QuotaCoordinator } from "@showcase/quota";
 export { ClassifierContainer } from "./server/classifier";
@@ -46,5 +47,10 @@ export default {
     // Stamp the nonce on every script the server rendered. React escapes visitor and model
     // text, so none of it can become a script element.
     return new HTMLRewriter().on("script", { element: (el) => { el.setAttribute("nonce", nonce); } }).transform(stamped);
+  },
+  // Daily: delete sessions older than 30 days, with everything that hangs off them.
+  scheduled: async (_controller, env) => {
+    const deleted = await deleteExpiredSessions(env.DB, Date.now());
+    console.log(JSON.stringify({ event: "retention", deleted }));
   },
 } satisfies ExportedHandler<Env>;
