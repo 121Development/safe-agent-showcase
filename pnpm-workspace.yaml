@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/quota
+
+# Supply-chain rule: never install a package version released less than 72 hours ago.
+minimumReleaseAge: 4320

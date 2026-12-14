@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "promptinject-hardened",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "workers_dev": false,
+  "routes": [{ "pattern": "inject.121eliasson.com", "custom_domain": true }],
+
+  // RULE: this deployment has no binding to internal documents (handover rule 2).
+  // scripts/check-repo.mjs fails the build if one appears here.
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "promptinject-hardened",
+      "database_id": "9a9985e0-c55d-4199-a16a-17d20c51c426",
+      "migrations_dir": "../../migrations/hardened"
+    }
+  ],
+  "kv_namespaces": [
+    // Kill switch flag (namespace promptinject-kill-switch).
+    { "binding": "KILL_SWITCH", "id": "7a88f12dc99144b1a316bafd0826bc5c" }
+  ],
+  "vectorize": [
+    // Public articles only (audience = public).
+    { "binding": "KB_PUBLIC", "index_name": "promptinject-kb-public" }
+  ],
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "QUOTA", "class_name": "QuotaCoordinator" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaCoordinator"] }]
+
+  // Phase 3 adds the classifier container binding here.
+  // Secrets (set with `wrangler secret put`, never in this file):
+  //   ANTHROPIC_API_KEY, JEV_API_KEY, TURNSTILE_SECRET, CANARY_HARDENED_PROMPT
+}

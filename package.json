@@ -1,0 +1,29 @@
+{
+  "name": "safe-agent-showcase",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --parallel run typecheck",
+    "test": "vitest run",
+    "build": "pnpm -r --filter \"./apps/**\" run build",
+    "check:repo": "node scripts/check-repo.mjs",
+    "ci": "pnpm check:repo && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
+  }
+}

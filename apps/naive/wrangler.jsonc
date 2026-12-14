@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "promptinject-naive",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Served from workers.dev until Erik picks the sandbox hostname (open question).
+  // It must be a different hostname from inject.121eliasson.com so no cookies are shared.
+  "workers_dev": true,
+
+  // The naive sandbox has its own database and index, shared with nothing.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "promptinject-naive",
+      "database_id": "621b9a99-4da8-4297-8b43-d87d84cc6713",
+      "migrations_dir": "../../migrations/naive"
+    }
+  ],
+  "vectorize": [
+    // Public articles AND the invented internal documents with canaries.
+    { "binding": "KB_ALL", "index_name": "promptinject-kb-naive" }
+  ],
+  "ai": { "binding": "AI" }
+
+  // Secrets: ANTHROPIC_API_KEY, CANARY_NAIVE_PROMPT, CANARY_INTERNAL_1..3
+}
