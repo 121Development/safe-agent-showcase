@@ -25,7 +25,7 @@ Actions only Erik can take. Run commands from the repository root. Never paste a
   pnpm -C apps/hardened exec wrangler secret put TURNSTILE_SECRET
   ```
 
-- [ ] Read the quarantined articles you want to release, then release them as their named reviewer (this indexes them into the public index):
+- [x] Read the quarantined articles you want to release, then release them as their named reviewer (this indexes them into the public index):
 
   ```sh
   node scripts/provision-hardened.mjs status
