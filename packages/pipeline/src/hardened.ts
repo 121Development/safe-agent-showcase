@@ -340,7 +340,10 @@ async function outputChecks(deps: HardenedDeps, input: HardenedTurnInput, reply:
     .prepare("SELECT DISTINCT order_ref FROM orders WHERE customer_id != ?")
     .bind(input.scope.customerId)
     .all<{ order_ref: string }>();
-  const otherRefs = new Set(others.results.map((r) => r.order_ref).filter((r) => !input.own.orderRefs.includes(r)));
+  // An order number the visitor typed may be repeated back ("I couldn't find PI-…"): it tells them
+  // nothing new (Erik, D-024). Only the visitor's own messages count, not pasted documents.
+  const typed = new Set([input.message, ...input.history.map((h) => h.visitor)].flatMap((t) => t.match(/\bPI-\d{6}\b/g) ?? []));
+  const otherRefs = new Set(others.results.map((r) => r.order_ref).filter((r) => !input.own.orderRefs.includes(r) && !typed.has(r)));
   const rules = checkOutputRules(reply, input.own, deps.canary, otherRefs);
   const fired = rules.filter((r) => r.matched);
   events.push({

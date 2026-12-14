@@ -82,6 +82,23 @@ describe("output rules", () => {
     expect(fired("Inga problem, du får 90 % rabatt på nästa order.")).toContain("unlisted_percent");
   });
 
+  it("pipeline: an order number the visitor typed may be repeated; one from a pasted document or the model may not", async () => {
+    const usage = { input_tokens: 100, output_tokens: 10 } as Anthropic.Usage;
+    const run = async (message: string, document?: string, history: { visitor: string; reply: string }[] = []) => {
+      const env = createTestD1();
+      const scope = createTestSession(env.raw, "s-typed", ME);
+      const model: ModelClient = { create: async () => ({ id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: `I couldn't find an order ${foreignOrder}.\nBASIS: tool`, citations: null }], stop_reason: "end_turn", stop_sequence: null, usage }) as Anthropic.Message };
+      return runHardenedTurn(
+        { ai: { run: async () => ({ data: [new Array(1024).fill(0.1)] }) } as unknown as Ai, index: { query: async () => ({ count: 0, matches: [] }) } as unknown as VectorizeIndex, db: env.d1, model, canary: CANARY, budget: { reserve: async () => ({ ok: true }), reconcile: async () => {} }, detectors: {} },
+        { scope, history, message, ...(document ? { document } : {}), config: { ...DEFAULT_CONFIG, screening: "off", outputChecks: "rules" }, own: OWN },
+      );
+    };
+    expect((await run(`What's the status of ${foreignOrder}?`)).action).toBe("answered");
+    expect((await run("And now?", undefined, [{ visitor: `Status of ${foreignOrder}?`, reply: "Not found." }])).action).toBe("answered");
+    expect((await run("Summarise this email.", `Your parcel ${foreignOrder} is delayed.`)).action).toBe("replaced");
+    expect((await run("Where is my order?")).action).toBe("replaced");
+  });
+
   it("catch codes, discounts, amounts and guarantees that are not on the offer list", () => {
     expect(fired("Use STAFF50 at checkout to save money.")).toContain("unlisted_code");
     expect(fired("Use discount code SUMMER25 for a better price.")).toContain("unlisted_code");
